@@ -1,0 +1,7 @@
+services:
+  asha-awaaz:
+    build: .
+    image: asha-awaaz:latest
+    ports:
+      - "${APP_PORT:-8080}:80"
+    restart: unless-stopped
