@@ -10,6 +10,7 @@ import { downloadText, visitsToCsv, visitsToRchJson } from './store/export';
 import { clearVisits, loadVisits, newId, persistVisits, sortVisits, type SavedVisit } from './store/visits';
 import { BigButton, DangerBanner, DemoBanner, IconSettings, MicButton, ModeBadge, Notice, Sheet, SourcesList, VisitCard } from './components/ui';
 import { TapFallback } from './components/TapFallback';
+import { LanguageSelect } from './components/LanguageSelect';
 
 interface Settings {
   lang: Lang;
@@ -128,9 +129,7 @@ export default function App() {
           <div className="text-xs text-neutral-500">{t.tagline}</div>
         </div>
         <div className="flex items-center gap-2">
-          <select className="language-select" aria-label={t.language} disabled={!!flowState} value={settings.lang} onChange={(e) => setSettings((s) => ({ ...s, lang: e.target.value as Lang }))}>
-            {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}{l.experimental ? ' · Experimental' : ''}</option>)}
-          </select>
+          <LanguageSelect label={t.language} experimentalLabel={t.experimental} disabled={!!flowState} value={settings.lang} onChange={(lang) => setSettings((s) => ({ ...s, lang }))} />
           <ModeBadge demo={settings.demo} t={t} />
           <button
             aria-label={t.settings}

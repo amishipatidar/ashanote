@@ -120,3 +120,15 @@ button { transition: background .18s, transform .18s; }
   .visit-grid { grid-template-columns: 1fr; gap: 14px; } .visit-card { min-height: 0; } .app-footer { padding-inline: 20px; gap: 10px; } .flow-panel { padding: 14px; } .dialog-content { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.language-picker { position: relative; }
+.language-select { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: var(--surface); min-height: 36px; }
+.language-select:hover, .language-select[aria-expanded='true'] { background: var(--soft); }
+.language-menu { position: absolute; right: 0; top: calc(100% + 9px); z-index: 30; width: min(280px, calc(100vw - 40px)); padding: 6px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 12px 36px #19151e20; }
+.language-option { display: flex; align-items: center; gap: 9px; position: relative; min-height: 42px; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.language-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.language-option.selected { background: var(--lavender); color: var(--lavender-ink); }
+.language-option:hover { background: var(--soft); }
+.language-option:has(input:focus-visible) { outline: 2px solid #9873af; outline-offset: -2px; }
+.language-check { width: 17px; flex-shrink: 0; }
+.language-option small { font-size: 10px; margin-left: auto; color: var(--muted); }
