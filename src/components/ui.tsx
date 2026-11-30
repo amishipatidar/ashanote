@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Strings } from '../i18n/strings';
 import { displaySymptoms } from '../i18n/format';
 import type { VisitRecord } from '../nlu/types';
@@ -60,7 +60,7 @@ export function MicButton({ onClick, label }: { onClick?: () => void; label: str
     <button
       onClick={onClick}
       aria-label={label}
-      className="mx-auto flex h-28 w-28 flex-col items-center justify-center rounded-full bg-neutral-900 text-white shadow-sm ring-1 ring-neutral-900/10 transition hover:bg-neutral-800 active:scale-95"
+      className="record-button"
     >
       <IconMic className="h-8 w-8" />
       <span className="mt-1.5 text-xs font-medium tracking-wide">{label}</span>
@@ -129,7 +129,7 @@ export function VisitCard({ rec, flags, t, compact = false }: { rec: VisitRecord
 
   return (
     <div
-      className={`rounded-xl border bg-white p-4 ${
+      className={`visit-card rounded-xl border bg-white p-4 ${
         flags.length ? 'border-neutral-200 border-l-4 border-l-red-600' : 'border-neutral-200'
       }`}
     >
@@ -179,18 +179,23 @@ export function Notice({ t, onSources }: { t: Strings; onSources: () => void }) 
 }
 
 export function Sheet({ title, onClose, children, closeLabel }: { title: string; onClose: () => void; children: ReactNode; closeLabel: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    const previous = document.activeElement as HTMLElement | null;
+    element?.showModal();
+    return () => { element?.close(); previous?.focus(); };
+  }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-[1px]" onClick={onClose}>
-      <div className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white p-5" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-3">
-          <h2 className="text-base font-semibold text-neutral-900">{title}</h2>
-          <button className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50" onClick={onClose}>
-            {closeLabel}
-          </button>
+    <dialog ref={dialog} className="settings-dialog" aria-label={title} onCancel={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="dialog-content">
+        <div className="mb-5 flex items-center justify-between border-b border-neutral-200 pb-4">
+          <h2 className="text-xl font-semibold text-neutral-900">{title}</h2>
+          <button className="dialog-close" onClick={onClose}>{closeLabel} <span aria-hidden="true">×</span></button>
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }
 
