@@ -10,11 +10,13 @@ import { downloadText, visitsToCsv, visitsToRchJson } from './store/export';
 import { clearVisits, loadVisits, newId, persistVisits, sortVisits, type SavedVisit } from './store/visits';
 import { BigButton, DangerBanner, DemoBanner, IconSettings, MicButton, ModeBadge, Notice, Sheet, SourcesList, VisitCard } from './components/ui';
 import { TapFallback } from './components/TapFallback';
+import { LanguageSelect } from './components/LanguageSelect';
 
 interface Settings {
   lang: Lang;
   demo: boolean;
   scenarioId: string;
+  theme: 'light' | 'dark' | 'system';
 }
 
 const SETTINGS_KEY = 'ashanote:settings:v1';
@@ -22,6 +24,7 @@ const SETTINGS_KEY = 'ashanote:settings:v1';
 function loadSettings(): Settings {
   const defaults: Settings = {
     lang: 'en',
+    theme: 'system',
     demo: import.meta.env.VITE_DEFAULT_DEMO_MODE === 'true' || !isLiveSpeechSupported(),
     scenarioId: DEMO_SCENARIOS[0].id,
   };
@@ -39,6 +42,7 @@ export default function App() {
   const [sheet, setSheet] = useState<'settings' | 'sources' | null>(null);
   const [customText, setCustomText] = useState('');
   const [brave, setBrave] = useState(false);
+  const [page, setPage] = useState<'home' | 'visits'>('home');
   const flowRef = useRef<VisitFlow | null>(null);
   const t = STRINGS[settings.lang];
   const liveSupported = useMemo(isLiveSpeechSupported, []);
@@ -53,6 +57,16 @@ export default function App() {
 
   useEffect(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)), [settings]);
   useEffect(() => persistVisits(visits), [visits]);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      document.documentElement.dataset.theme = settings.theme === 'system'
+        ? (preference.matches ? 'dark' : 'light') : settings.theme;
+    };
+    apply();
+    preference.addEventListener('change', apply);
+    return () => preference.removeEventListener('change', apply);
+  }, [settings.theme]);
   useEffect(() => {
     document.documentElement.lang = settings.lang;
   }, [settings.lang]);
@@ -88,13 +102,34 @@ export default function App() {
   const meta = langMeta(settings.lang);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col border-x border-neutral-200 bg-neutral-50 text-neutral-900">
-      <header className="flex items-center justify-between border-b border-neutral-200 bg-white px-5 py-3.5">
+    <div className="app-shell">
+      <aside className="sidebar">
+        <a className="brand" href="#" onClick={(e) => { e.preventDefault(); closeFlow(); setPage('home'); }}>
+          <span className="brand-mark" aria-hidden="true">✳</span><span>AshaNote<span className="brand-caption">A little less paperwork.</span></span>
+        </a>
+        <div className="sidebar-label">YOUR WORKSPACE</div>
+        <nav aria-label="Main navigation">
+          <button className={`nav-item ${page === 'home' && !sheet ? 'selected' : ''}`} onClick={() => { closeFlow(); setPage('home'); }}><span aria-hidden="true">⌂</span>{t.home}</button>
+          <button className={`nav-item ${page === 'visits' && !sheet ? 'selected' : ''}`} onClick={() => { closeFlow(); setPage('visits'); }}><span aria-hidden="true">▤</span>Visit history <small>{visits.length}</small></button>
+          <button className="nav-item" onClick={() => setSheet('sources')}><span aria-hidden="true">♡</span>{t.sourcesLink}</button>
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="care-note"><span aria-hidden="true">✧</span><strong>More time for care.</strong><p>Let your voice take care of the notes.</p></div>
+          <button className="nav-item" onClick={() => setSheet('settings')}><IconSettings />{t.settings}</button>
+          <div className="theme-control" role="group" aria-label="Appearance">
+            {(['light', 'dark', 'system'] as const).map((theme) => <button key={theme} aria-label={`${theme} theme`} aria-pressed={settings.theme === theme} onClick={() => setSettings((s) => ({ ...s, theme }))}>{theme === 'light' ? '☼' : theme === 'dark' ? '☾' : '◐'} <span>{theme}</span></button>)}
+          </div>
+          <div className="local-label"><span /> Visits saved on this device</div>
+        </div>
+      </aside>
+      <div className="workspace">
+      <header className="topbar">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-neutral-900">AshaNote</h1>
+          <div className="topbar-title">{flowState ? t.newVisit : page === 'visits' ? 'Visit history' : 'Your workspace'}</div>
           <div className="text-xs text-neutral-500">{t.tagline}</div>
         </div>
         <div className="flex items-center gap-2">
+          <LanguageSelect label={t.language} experimentalLabel={t.experimental} disabled={!!flowState} value={settings.lang} onChange={(lang) => setSettings((s) => ({ ...s, lang }))} />
           <ModeBadge demo={settings.demo} t={t} />
           <button
             aria-label={t.settings}
@@ -119,7 +154,13 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex flex-1 flex-col justify-between gap-6 p-5">
+      <main className="main-content">
+        <div className="page-intro">
+          <div><p className="eyebrow">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+          <h1>{flowState ? 'One visit. One conversation.' : page === 'visits' ? 'Every visit, remembered.' : <>Your voice.<br className="mobile-break" /> A little more care.</>}</h1>
+          <p>{flowState ? 'Speak naturally. Review every detail before saving.' : 'Less time writing. More time with the people who need you.'}</p></div>
+          <span className="intro-flower" aria-hidden="true">✳</span>
+        </div>
         {flowState ? (
           <FlowView
             state={flowState}
@@ -140,10 +181,14 @@ export default function App() {
             {!settings.demo && !liveSupported && (
               <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">{t.unsupported}</div>
             )}
-            <div className="py-4 text-center">
-              <MicButton onClick={() => startVisit()} label={t.newVisit} />
-              <p className="mt-3 text-sm text-neutral-500">{settings.demo ? 'Click the mic to start demo' : t.tapToSpeak}</p>
-            </div>
+            {page === 'home' && <>
+            <section className="voice-hero">
+              <div className="voice-copy"><span className="eyebrow">MADE FOR YOUR EVERYDAY</span><h2>Speak the visit.<br /><em>Keep the connection.</em></h2><p>Names, symptoms, little details.<br />Just say it — we’ll help you record it.</p>
+              <div className="hero-language">{meta.label} <span>·</span> {settings.demo ? 'Demo session' : 'Voice recording'}</div></div>
+              <div className="voice-action"><div className="wave-decoration" aria-hidden="true">{[12,23,38,19,49,63,37,20,45,58,31,17,35,21,10].map((h,i) => <i key={i} style={{height:h}} />)}</div><MicButton onClick={() => startVisit()} label={t.newVisit} /><p>{settings.demo ? 'Try a guided demo' : t.tapToSpeak}</p></div>
+            </section>
+            <div className="steps-strip"><span><b>01</b> Speak naturally</span><span><b>02</b> Review together</span><span><b>03</b> Save your visit</span></div>
+            </>}
             {settings.demo && (
               <form
                 onSubmit={(e) => {
@@ -158,6 +203,7 @@ export default function App() {
                   type="text"
                   value={customText}
                   onChange={(e) => setCustomText(e.target.value)}
+                  aria-label="Demo visit description"
                   placeholder="Demo: type any test sentence…"
                   className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"
                 />
@@ -169,10 +215,10 @@ export default function App() {
                 </button>
               </form>
             )}
-            <section>
-              <div className="mb-2.5 flex items-center justify-between">
+            <section className="visit-section">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="flex items-baseline gap-2">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{t.todayVisits}</h2>
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{page === 'visits' ? 'All visits' : 'Recent visits'}</h2>
                   <span className="text-xs tabular-nums text-neutral-400">{sorted.length}</span>
                 </div>
                 {sorted.length > 0 && (
@@ -192,8 +238,8 @@ export default function App() {
                   </div>
                 )}
               </div>
-              {sorted.length === 0 && <p className="text-sm text-neutral-400">{t.noVisits}</p>}
-              <div className="space-y-2.5">
+              {sorted.length === 0 && <div className="empty-visits"><span aria-hidden="true">▤</span><h3>A fresh page for your day.</h3><p>{t.noVisits}</p><button className="text-button" onClick={() => startVisit()}>{t.newVisit} →</button></div>}
+              <div className="visit-grid">
                 {sorted.map((v) => (
                   <div key={v.id} className="relative">
                     <VisitCard rec={v.record} flags={v.flags} t={t} compact />
@@ -212,16 +258,22 @@ export default function App() {
         )}
         <Notice t={t} onSources={() => setSheet('sources')} />
       </main>
+      <footer className="app-footer"><span>AshaNote <span aria-hidden="true">✳</span></span><span>Thoughtfully made for frontline care.</span></footer>
+      </div>
 
       {sheet === 'settings' && (
         <Sheet title={t.settings} onClose={() => setSheet(null)} closeLabel={t.close}>
           <div className="space-y-5">
+            <section><h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Appearance</h3>
+              <div className="theme-options" role="group" aria-label="Appearance">{(['light', 'dark', 'system'] as const).map((theme) => <button key={theme} aria-label={`${theme} theme`} aria-pressed={settings.theme === theme} onClick={() => setSettings((s) => ({ ...s, theme }))}><span className={`theme-swatch ${theme}`} /><span>{theme}</span></button>)}</div>
+            </section>
             <section>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">{t.language}</h3>
               <div className="grid grid-cols-2 gap-2">
                 {LANGS.map((l) => (
                   <button
                     key={l.code}
+                    aria-pressed={settings.lang === l.code}
                     onClick={() => setSettings((s) => ({ ...s, lang: l.code }))}
                     className={`rounded-xl border p-3 text-left text-sm font-medium transition ${
                       settings.lang === l.code ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50'
@@ -246,7 +298,7 @@ export default function App() {
                 <span className="text-sm font-medium text-neutral-900">{t.demoMode}</span>
                 <input
                   type="checkbox"
-                  className="h-5 w-5 accent-neutral-900"
+                  className="theme-switch"
                   checked={settings.demo}
                   onChange={(e) => setSettings((s) => ({ ...s, demo: e.target.checked }))}
                 />
@@ -260,6 +312,7 @@ export default function App() {
                   {DEMO_SCENARIOS.map((sc) => (
                     <button
                       key={sc.id}
+                      aria-pressed={settings.scenarioId === sc.id}
                       onClick={() => setSettings((s) => ({ ...s, scenarioId: sc.id }))}
                       className={`w-full rounded-xl border p-3 text-left transition ${
                         settings.scenarioId === sc.id ? 'border-neutral-900 bg-neutral-50' : 'border-neutral-200 bg-white hover:bg-neutral-50'
@@ -324,7 +377,7 @@ function FlowView({
   const [replyText, setReplyText] = useState('');
 
   return (
-    <div className="space-y-4">
+    <div className="flow-panel space-y-4">
       {state.error && (
         <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">
           <div>{state.error}</div>
@@ -417,6 +470,7 @@ function FlowView({
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
+                aria-label="Demo follow-up or correction"
                 placeholder="Demo: type follow-up or correction…"
                 className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"
               />

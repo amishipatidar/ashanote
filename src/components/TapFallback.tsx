@@ -50,6 +50,7 @@ export function TapFallback({
           {CATS.map((c) => (
             <button
               key={c}
+              aria-pressed={cat === c}
               onClick={() => setCat(c)}
               className={`min-h-12 rounded-xl border px-3 text-sm font-medium transition ${
                 cat === c ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50'
@@ -66,6 +67,7 @@ export function TapFallback({
           {COMMON.map((s) => (
             <button
               key={s}
+              aria-pressed={sym.includes(s)}
               onClick={() => toggle(s)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                 sym.includes(s) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
