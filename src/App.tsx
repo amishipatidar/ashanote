@@ -273,6 +273,7 @@ export default function App() {
                 {LANGS.map((l) => (
                   <button
                     key={l.code}
+                    aria-pressed={settings.lang === l.code}
                     onClick={() => setSettings((s) => ({ ...s, lang: l.code }))}
                     className={`rounded-xl border p-3 text-left text-sm font-medium transition ${
                       settings.lang === l.code ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50'
@@ -297,7 +298,7 @@ export default function App() {
                 <span className="text-sm font-medium text-neutral-900">{t.demoMode}</span>
                 <input
                   type="checkbox"
-                  className="h-5 w-5 accent-neutral-900"
+                  className="theme-switch"
                   checked={settings.demo}
                   onChange={(e) => setSettings((s) => ({ ...s, demo: e.target.checked }))}
                 />
@@ -311,6 +312,7 @@ export default function App() {
                   {DEMO_SCENARIOS.map((sc) => (
                     <button
                       key={sc.id}
+                      aria-pressed={settings.scenarioId === sc.id}
                       onClick={() => setSettings((s) => ({ ...s, scenarioId: sc.id }))}
                       className={`w-full rounded-xl border p-3 text-left transition ${
                         settings.scenarioId === sc.id ? 'border-neutral-900 bg-neutral-50' : 'border-neutral-200 bg-white hover:bg-neutral-50'

@@ -135,3 +135,16 @@ button { transition: background .18s, transform .18s; }
 @media (max-width: 760px) {
   .language-menu { right: -68px; width: min(240px, calc(100vw - 40px)); }
 }
+
+/* Keep browser-owned control chrome consistent with both app themes. */
+.theme-switch { appearance: none; flex-shrink: 0; position: relative; width: 42px; height: 25px; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); cursor: pointer; }
+.theme-switch::before { content: ''; position: absolute; width: 17px; height: 17px; left: 3px; top: 3px; border-radius: 50%; background: var(--muted); transition: transform .18s, background .18s; }
+.theme-switch:checked { background: var(--lavender); border-color: var(--lavender-ink); }
+.theme-switch:checked::before { transform: translateX(17px); background: var(--lavender-ink); }
+input[type='text'] { caret-color: var(--lavender-ink); }
+input[type='text']:focus-visible { outline: 2px solid #9873af; outline-offset: 2px; border-color: transparent; }
+::selection { background: var(--lavender); color: var(--lavender-ink); }
+@media (forced-colors: active) {
+  .theme-switch { appearance: auto; }
+  .theme-switch::before { display: none; }
+}
