@@ -50,6 +50,7 @@ export interface Strings {
   // spoken prompts
   promptVisit: string;
   noiseRetry: string;
+  noVisitDetails: string;
   fallbackIntro: string;
   askCategory: string;
   askName: string;
@@ -122,6 +123,7 @@ const hi: Strings = {
   switchToDemo: 'डेमो मोड चालू करें',
   promptVisit: 'विज़िट के बारे में बोलिए।',
   noiseRetry: 'आवाज़ साफ़ नहीं आई, दोबारा बोलिए।',
+  noVisitDetails: 'आपकी बात सुनाई दी, लेकिन विज़िट का विवरण समझ नहीं आया। कृपया मरीज़ का नाम, उम्र या लक्षण बताएं।',
   fallbackIntro: 'कोई बात नहीं। नीचे से चुनिए।',
   askCategory: 'यह कौन हैं — गर्भवती महिला, नवजात, बच्चा या बुज़ुर्ग?',
   askName: 'उनका नाम क्या है?',
@@ -217,6 +219,7 @@ const en: Strings = {
   switchToDemo: 'Switch to Demo Mode',
   promptVisit: 'Tell me about the visit.',
   noiseRetry: "I couldn't hear clearly. Please say it again.",
+  noVisitDetails: 'I heard you, but couldn’t identify visit details. Please describe the patient’s name, age or symptoms.',
   fallbackIntro: 'No problem. Please choose below.',
   askCategory: 'Who is this — a pregnant woman, newborn, child or elder?',
   askName: 'What is their name?',
@@ -298,6 +301,7 @@ const mr: Strings = {
   notice: 'हे ॲप निदान करत नाही आणि औषध सांगत नाही. ते फक्त तुमचे बोलणे व्यवस्थित करते आणि सरकारी यादीतील धोक्याची लक्षणे दाखवते.',
   promptVisit: 'भेटीबद्दल सांगा.',
   noiseRetry: 'आवाज स्पष्ट आला नाही, पुन्हा बोला.',
+  noVisitDetails: 'तुमचे बोलणे ऐकू आले, पण भेटीचा तपशील समजला नाही. कृपया रुग्णाचे नाव, वय किंवा लक्षणे सांगा.',
   fallbackIntro: 'काही हरकत नाही. खालून निवडा.',
   askCategory: 'हे कोण आहेत — गरोदर महिला, नवजात बाळ, मूल की वृद्ध?',
   askName: 'त्यांचे नाव काय आहे?',
@@ -357,6 +361,7 @@ const ta: Strings = {
   notice: 'இந்த செயலி நோயறிதல் செய்யாது, மருந்து பரிந்துரைக்காது. நீங்கள் சொன்னதை ஒழுங்குபடுத்தி, அரசு பட்டியலில் உள்ள அபாய அறிகுறிகளைக் காட்டும்.',
   promptVisit: 'வருகையைப் பற்றி சொல்லுங்கள்.',
   noiseRetry: 'குரல் தெளிவாக இல்லை, மீண்டும் சொல்லுங்கள்.',
+  noVisitDetails: 'நீங்கள் பேசியது கேட்டது, ஆனால் வருகை விவரங்களை அறிய முடியவில்லை. நோயாளியின் பெயர், வயது அல்லது அறிகுறிகளைக் கூறுங்கள்.',
   fallbackIntro: 'பரவாயில்லை. கீழே தேர்வு செய்யுங்கள்.',
   askCategory: 'இவர் யார் — கர்ப்பிணி, பிறந்த குழந்தை, குழந்தை அல்லது முதியவர்?',
   askName: 'அவர் பெயர் என்ன?',

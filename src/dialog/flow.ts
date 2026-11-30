@@ -170,10 +170,12 @@ export class VisitFlow {
       // 1. Main note, with one retry, then tap fallback.
       let rec: VisitRecord | null = null;
       let prompt = t.promptVisit;
+      let heardWithoutDetails = false;
       for (let attempt = 1; attempt <= 2 && !rec; attempt++) {
         this.set({ attempt });
         await this.say(prompt);
         const r = await this.listen('visit', true);
+        heardWithoutDetails = false;
         if (r.status === 'unsupported' || r.status === 'denied' || r.status === 'network') {
           this.set({
             error: r.status === 'denied' ? t.micDenied : r.status === 'network' ? t.speechNetworkError : t.unsupported,
@@ -185,12 +187,13 @@ export class VisitFlow {
           this.set({ phase: 'thinking' });
           const candidate = extract(r.transcript, r.confidence >= 0 ? r.confidence : 1);
           if (isMeaningful(candidate)) rec = candidate;
+          else heardWithoutDetails = true;
         }
-        prompt = t.noiseRetry;
+        prompt = heardWithoutDetails ? t.noVisitDetails : t.noiseRetry;
       }
 
       if (!rec) {
-        await this.say(t.fallbackIntro);
+        await this.say(heardWithoutDetails ? `${t.noVisitDetails} ${t.fallbackIntro}` : t.fallbackIntro);
         rec = await this.fallback();
         return await this.finish(rec);
       }

@@ -228,3 +228,25 @@ describe('actual correction demo scripts', () => {
     }
   });
 });
+
+
+describe('honest recognition feedback', () => {
+  it.each([
+    { transcript: 'Yes brother', confidence: 0.97, status: 'ok' as const, detailMessage: true },
+    { transcript: '', confidence: -1, status: 'no-speech' as const, detailMessage: false },
+    { transcript: 'Yes brother', confidence: 0.2, status: 'ok' as const, detailMessage: false },
+  ])('distinguishes unusable content from unclear audio: $status / $confidence', async ({ detailMessage, ...step }) => {
+    const synth = new SilentSynth();
+    const flow = new VisitFlow({
+      recognizer: new ScriptedRecognizer([step, step]), synth, lang: 'en',
+      onSave: () => {},
+      onChange: (s) => {
+        if (s.phase === 'fallback') flow.submitFallback({ category: 'elder', symptoms: ['cough'], name: null });
+      },
+    });
+    await flow.run();
+    expect(synth.spoken[1]).toBe(detailMessage ? STRINGS.en.noVisitDetails : STRINGS.en.noiseRetry);
+    expect(synth.spoken[2]).toBe(detailMessage ? `${STRINGS.en.noVisitDetails} ${STRINGS.en.fallbackIntro}` : STRINGS.en.fallbackIntro);
+    if (detailMessage) expect(synth.spoken).not.toContain(STRINGS.en.noiseRetry);
+  });
+});
