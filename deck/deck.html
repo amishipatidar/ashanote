@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AshaNote Pitch Deck</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #171717;
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    width: 297mm;
+    height: 210mm;
+    padding: 18mm 22mm;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .slide:last-child { page-break-after: auto; }
+  .eyebrow {
+    font-size: 10pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #525252;
+    margin-bottom: 8pt;
+  }
+  h1 {
+    font-size: 34pt;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 12pt 0;
+    color: #171717;
+  }
+  h2 {
+    font-size: 22pt;
+    font-weight: 650;
+    line-height: 1.25;
+    margin: 0 0 14pt 0;
+    color: #171717;
+  }
+  h3 {
+    font-size: 12.5pt;
+    font-weight: 600;
+    margin: 0 0 6pt 0;
+    color: #171717;
+  }
+  p, li {
+    font-size: 12pt;
+    line-height: 1.48;
+    color: #404040;
+    margin: 0 0 6pt 0;
+  }
+  ul { margin: 4pt 0 0 0; padding-left: 16pt; }
+  .lead {
+    font-size: 15.5pt;
+    line-height: 1.45;
+    color: #404040;
+    max-width: 82%;
+    margin-bottom: 16pt;
+  }
+  .cols2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16pt;
+    margin-top: 6pt;
+  }
+  .box {
+    border: 1px solid #e5e5e5;
+    background: #fafafa;
+    border-radius: 8pt;
+    padding: 12pt 14pt;
+  }
+  .box.accent {
+    border-color: #d4d4d4;
+    background: #f5f5f4;
+  }
+  .box.alert {
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+  .box.alert h3, .box.alert p, .box.alert li { color: #7f1d1d; }
+  .callout {
+    border-left: 3pt solid #171717;
+    padding: 10pt 14pt;
+    background: #f5f5f4;
+    font-size: 13pt;
+    line-height: 1.45;
+    color: #171717;
+    margin: 10pt 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6pt;
+    font-size: 10.8pt;
+  }
+  th, td {
+    border: 1px solid #e5e5e5;
+    padding: 6.5pt 9.5pt;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  th {
+    background: #f5f5f4;
+    font-weight: 600;
+    color: #171717;
+  }
+  td { color: #404040; }
+  .note {
+    margin-top: 9pt;
+    font-size: 10.5pt;
+    color: #525252;
+    line-height: 1.4;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5pt;
+    color: #737373;
+    border-top: 1px solid #e5e5e5;
+    padding-top: 8pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- Slide 1 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Scaler x Wispr Flow | Healthcare Access</div>
+    <h1>AshaNote</h1>
+    <p class="lead">Voice-first home visit records for India's frontline ASHA health workers.</p>
+    <div class="callout">
+      An ASHA speaks right after a home visit. AshaNote extracts a structured visit card, reads it back for spoken confirmation, flags official government danger signs, and exports records designed to map to RCH-style fields, with no typing required.
+    </div>
+  </div>
+  <div class="cols2">
+    <div class="box accent">
+      <h3>Reproducible Prototype</h3>
+      <p>Starts in one command via <code>docker compose up</code> or <code>npm run dev</code>. No API keys or .env secrets required.</p>
+    </div>
+    <div class="box alert">
+      <h3>Safety Boundary</h3>
+      <p>AshaNote does not diagnose, prescribe, or replace clinical judgement. It is not clinically validated.</p>
+    </div>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>1 / 12</span></div>
+</section>
+
+<!-- Slide 2 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">The Problem</div>
+    <h2>Frontline care still depends on end-of-day paperwork</h2>
+    <div class="cols2">
+      <div class="box">
+        <h3>What happens today</h3>
+        <ul>
+          <li>ASHA workers walk from home to home checking pregnant women, newborns, young children, and elderly residents.</li>
+          <li>They log visits in paper registers or typing-heavy mobile apps, often in English or an unfamiliar script.</li>
+          <li>Most records are written hours later from memory at the end of a long shift.</li>
+        </ul>
+      </div>
+      <div class="box alert">
+        <h3>Why this matters</h3>
+        <ul>
+          <li>Details get shortened, delayed, or forgotten.</li>
+          <li>A missed warning sign (such as swelling with headache in pregnancy, or a newborn refusing feeds) can delay a hospital referral.</li>
+          <li>Standard voice typing only pastes raw text into a box. It does not structure fields, verify numbers, or check danger signs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>2 / 12</span></div>
+</section>
+
+<!-- Slide 3 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Who It Is For</div>
+    <h2>Built for workers on foot, with busy hands and basic phones</h2>
+    <div class="cols2">
+      <div class="box">
+        <h3>Primary User: The ASHA Worker</h3>
+        <ul>
+          <li>Walks between rural and semi-urban households with little time to sit and type.</li>
+          <li>Most comfortable speaking natural, code-mixed speech (for example, Hinglish or local Hindi).</li>
+          <li>Uses entry-level Android phones in areas with patchy mobile data.</li>
+        </ul>
+      </div>
+      <div class="box accent">
+        <h3>Who Benefits Downstream</h3>
+        <ul>
+          <li><strong>Families visited:</strong> Pregnant women, newborns (0 to 28 days), children under 5, and elders get earlier attention when warning signs appear.</li>
+          <li><strong>ANMs and Primary Health Centres:</strong> Receive cleaner, structured visit records and same-day referrals instead of late handwritten notes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>3 / 12</span></div>
+</section>
+
+<!-- Slide 4 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">The Solution</div>
+    <h2>A short voice conversation, not a passive dictation box</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">Step</th>
+          <th style="width: 48%;">What happens in AshaNote</th>
+          <th style="width: 34%;">Why it is safer than voice typing</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. Speak</strong></td><td>Tap the mic once. The app prompts aloud and listens for up to 60 seconds.</td><td>No menus, no typing, no English required.</td></tr>
+        <tr><td><strong>2. Structure</strong></td><td>Extracts name, category, symptoms, duration, and age or pregnancy month.</td><td>Produces a clean card instead of a wall of text.</td></tr>
+        <tr><td><strong>3. Clarify</strong></td><td>If category or name is missing or uncertain, asks one short question.</td><td>Names are never auto-corrected silently.</td></tr>
+        <tr><td><strong>4. Read back</strong></td><td>Reads the summary aloud with numbers and asks for confirmation.</td><td>Catches misheard ages, months, and symptoms.</td></tr>
+        <tr><td><strong>5. Correct</strong></td><td>Worker says "No" and speaks only the fix (for example, "age 30 years").</td><td>Updates one field without restarting the visit.</td></tr>
+        <tr><td><strong>6. Safety &amp; Fallback</strong></td><td>Low-confidence danger signs are confirmed before alerting. After 2 noisy tries, large tap buttons appear.</td><td>Worker is never trapped in a retry loop.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>4 / 12</span></div>
+</section>
+
+<!-- Slide 5 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">System Design</div>
+    <h2>Deterministic parser behind a swappable speech layer</h2>
+    <div class="cols2">
+      <div class="box accent">
+        <h3>Deterministic Core (Runs Locally, Zero Keys)</h3>
+        <ul>
+          <li><strong>Rule-based TypeScript parser:</strong> Normalises Devanagari, Tamil, and Romanised Hinglish, converts number words to digits, handles negation, and extracts structured fields.</li>
+          <li><strong>Same text in, same record out:</strong> Pure functions with no LLM API keys or network calls.</li>
+          <li><strong>Official danger checklist:</strong> Fixed lookup rules mapped to published government guidelines.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Browser Speech Layer (Third-Party)</h3>
+        <ul>
+          <li><strong>Live Speech-to-Text:</strong> Uses browser Web Speech API (tested on Chrome and Safari). Audio is processed by the browser vendor's speech service and requires internet.</li>
+          <li><strong>Text-to-Speech:</strong> Uses browser <code>speechSynthesis</code> with a clean text pause fallback if a language voice is missing.</li>
+          <li><strong>Labelled Demo Mode:</strong> Auto-activates in browsers that block speech (such as Brave) and lets judges test scripted or custom sentences.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>5 / 12</span></div>
+</section>
+
+<!-- Slide 6 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Safety &amp; Sources</div>
+    <h2>Checklist lookup from Government of India guidelines</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Category</th>
+          <th style="width: 35%;">Official Source &amp; Edition</th>
+          <th style="width: 48%;">Danger Signs Checked</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pregnant woman</strong></td>
+          <td>Mother and Child Protection (MCP) Card, MoHFW &amp; MoWCD (2018 edition)</td>
+          <td>Vaginal bleeding, convulsions/fits, severe headache, blurred vision, swelling of face/hands/feet, reduced or absent fetal movements, high fever, severe abdominal pain, watery vaginal leaking, excessive vomiting.</td>
+        </tr>
+        <tr>
+          <td><strong>Newborn (0 to 28d)</strong></td>
+          <td>Home Based Newborn Care (HBNC) Operational Guidelines (Revised 2014), MoHFW / NHM</td>
+          <td>Not feeding/sucking well, fast breathing or chest indrawing, cold to touch (hypothermia), fever, convulsions/fits, lethargic/unresponsive, movement absent or reduced, yellow palms and soles (jaundice), pus at umbilicus or eyes, bleeding.</td>
+        </tr>
+        <tr>
+          <td><strong>Child (2m to 5y)</strong></td>
+          <td>IMNCI General Danger Signs, MoHFW adaptation of WHO IMCI</td>
+          <td>Not able to drink or breastfeed, vomits everything, convulsions, lethargic or unconscious, chest indrawing / difficult breathing.</td>
+        </tr>
+        <tr>
+          <td><strong>Elder / Other</strong></td>
+          <td>No checklist applied</td>
+          <td>Recorded and stored only. No equivalent official MoHFW ASHA checklist was found.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note"><strong>Deliberately cautious choice:</strong> Any headache in pregnancy is flagged for review even though it may over-flag mild headaches, because short speech notes rarely state severity. Not clinically validated; never recommends medicines.</p>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>6 / 12</span></div>
+</section>
+
+<!-- Slide 7 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Market &amp; Buyer</div>
+    <h2>Market sizing grounded in NHSRC 2020-21 data</h2>
+    <div class="cols2">
+      <div class="box accent">
+        <h3>Who Pays &amp; Workforce Base</h3>
+        <ul>
+          <li><strong>Buyers:</strong> State health missions (NHM) and NGOs running ASHA programmes.</li>
+          <li><strong>Workforce count:</strong> 9.83 lakh ASHAs in position in 2020-21, about 10 lakh nationwide (NHSRC Annual ASHA Update 2020-21, <code>nhsrcindia.org</code>).</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Sizing (Assumptions, to be validated)</h3>
+        <p style="font-size: 11pt; margin-bottom: 6pt;"><code>Annual market = ASHA workers x share reached x price/worker/year</code></p>
+        <ul>
+          <li><strong>Workers:</strong> 9.83 lakh ASHAs (NHSRC Annual ASHA Update 2020-21).</li>
+          <li><strong>3-year share reached:</strong> 10% (~98,300 ASHAs), an assumption, not a forecast.</li>
+          <li><strong>Price/worker/year:</strong> Rs 600 (Rs 50/month), assumed from low-cost NGO grant / SaaS benchmarks.</li>
+          <li><strong>Result:</strong> ~Rs 5.9 crore/year, if the assumptions hold.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box alert" style="margin-top: 12pt;">
+      <h3>Reality Check</h3>
+      <p>Government procurement is slow. We expect the first deployments to be NGO- or grant-funded pilots, not state contracts.</p>
+    </div>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>7 / 12</span></div>
+</section>
+
+<!-- Slide 8 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Third-Party Dependencies</div>
+    <h2>Honest audit of external services, cost, and failure modes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 20%;">Dependency</th>
+          <th style="width: 14%;">Current Cost</th>
+          <th style="width: 34%;">Availability &amp; Operational Risk</th>
+          <th style="width: 32%;">Mitigation &amp; Production Plan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Browser Web Speech API</strong> (Chrome / Safari)</td>
+          <td>Free</td>
+          <td>Requires internet; sends audio to browser vendor servers; blocked in Brave and absent in Firefox; no uptime SLA; weaker on rural dialects.</td>
+          <td>Swap behind our <code>Recognizer</code> interface to Bhashini or AI4Bharat IndicConformer (subject to access and testing).</td>
+        </tr>
+        <tr>
+          <td><strong>Browser <code>speechSynthesis</code></strong></td>
+          <td>Free</td>
+          <td>Hindi and regional voices are missing on some OS/browser setups (for example, Brave on macOS).</td>
+          <td>Built-in text display pause fallback; bundle lightweight Indic TTS in a native Android shell for production.</td>
+        </tr>
+        <tr>
+          <td><strong>Entry-level Android &amp; 2G/3G networks</strong></td>
+          <td>State-issued or personal</td>
+          <td>Limited RAM and frequent offline stretches during village home visits.</td>
+          <td>Lightweight static bundle (~97 KB gzipped JS) and local-first storage queue.</td>
+        </tr>
+        <tr>
+          <td><strong>MoHFW Checklists</strong></td>
+          <td>Public domain</td>
+          <td>Clinical guidelines are periodically revised.</td>
+          <td>Versioned, cited rule table (<code>dangerRules.ts</code>) updated against NHM circulars.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>8 / 12</span></div>
+</section>
+
+<!-- Slide 9 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Integration &amp; Privacy</div>
+    <h2>Avoiding a second register while protecting health data</h2>
+    <div class="cols2">
+      <div class="box">
+        <h3>Fitting into Government Systems</h3>
+        <ul>
+          <li>ASHAs already report into state portals and MoHFW's RCH / HMIS systems.</li>
+          <li>AshaNote is built as a voice front-end, not a competing database.</li>
+          <li>Includes one-click <strong>CSV</strong> and structured <strong>JSON</strong> export designed to map to RCH-style fields right from Today's Visits.</li>
+        </ul>
+      </div>
+      <div class="box accent">
+        <h3>Privacy &amp; DPDP Act Readiness</h3>
+        <ul>
+          <li><strong>In this prototype:</strong> All visit records stay in browser <code>localStorage</code>. No backend server, no analytics, and no external database.</li>
+          <li><strong>For field deployment:</strong> Explicit verbal consent step, encrypted on-device storage, role-based PHC sync, and keeping voice audio on Indian/on-device ASR rather than foreign consumer APIs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>9 / 12</span></div>
+</section>
+
+<!-- Slide 10 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Verification &amp; Limits</div>
+    <h2>Separating self-authored tests from real-world accuracy</h2>
+    <div class="cols2">
+      <div class="box accent">
+        <h3>Self-Authored Tests</h3>
+        <ul>
+          <li><strong>24 / 24 Vitest tests:</strong> Covers normalisation, extraction, spoken corrections, MoHFW rule citations, export, and 7 dialog flows.</li>
+          <li><strong>30 / 30 parser cases:</strong> Text-only evaluation on Hinglish, Devanagari, and false-positive guards.</li>
+          <li>These check that the code does what we wrote. They do not measure real-world accuracy.</li>
+        </ul>
+      </div>
+      <div class="box alert">
+        <h3>Independent &amp; Field Testing</h3>
+        <ul>
+          <li><strong>Independent speaker test:</strong> Not yet run with external speakers. Tested only by the team live on Chrome and Safari.</li>
+          <li><strong>Marathi and Tamil are experimental:</strong> UI is translated with 1 parser case each, not field-tested.</li>
+          <li><strong>Not yet done:</strong> Field testing with ASHA workers in noisy conditions and clinician review.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>10 / 12</span></div>
+</section>
+
+<!-- Slide 11 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Launch Plan</div>
+    <h2>A realistic path from field discovery to pilot</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">Phase</th>
+          <th style="width: 46%;">Activities</th>
+          <th style="width: 32%;">Exit Criteria</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Phase 1</strong><br />(Weeks 1 to 4)</td>
+          <td>Clinician review of the danger-sign list; talk to 5 to 10 ASHAs and 1 to 2 ANMs; test on real field recordings.</td>
+          <td>Clinician sign-off and real failure list from noisy voice notes.</td>
+        </tr>
+        <tr>
+          <td><strong>Phase 2</strong><br />(Months 2 to 3)</td>
+          <td>Replace browser speech with an Indian-language engine (Bhashini / IndicConformer, subject to access and testing); build offline storage.</td>
+          <td>Working offline queue and verified Hindi/regional ASR accuracy.</td>
+        </tr>
+        <tr>
+          <td><strong>Phase 3</strong><br />(Months 4 to 6)</td>
+          <td>Pilot with 30 ASHAs in one block, with permission from the district health office.</td>
+          <td>50%+ faster logging, 90%+ completeness &amp; accuracy, same-day referrals, 1-month retention.</td>
+        </tr>
+        <tr>
+          <td><strong>Phase 4</strong><br />(Post-Pilot)</td>
+          <td>Only if the pilot works, talk to state health missions and NGOs about wider deployment.</td>
+          <td>Formal NGO or state integration MOU.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>AshaNote</span><span>11 / 12</span></div>
+</section>
+
+<!-- Slide 12 -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Summary</div>
+    <h2>AshaNote: Voice-first care capture for rural India</h2>
+    <div class="callout">
+      One complete voice workflow, built with zero secret keys, grounded in published MoHFW checklists, and honest about what is tested versus unproven.
+    </div>
+    <ul style="margin-top: 14pt;">
+      <li><strong>Public GitHub &amp; Docker:</strong> Clone and run <code>docker compose up</code> with no API keys or <code>.env</code> setup.</li>
+      <li><strong>Safety by design:</strong> Spoken read-back, single-field voice corrections, low-confidence danger confirmation, and a 2-retry tap fallback.</li>
+      <li><strong>Export-ready:</strong> Exports structured CSV and JSON records designed to map to RCH-style fields.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>AshaNote | Healthcare Access</span><span>12 / 12</span></div>
+</section>
+
+</body>
+</html>
