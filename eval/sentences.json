@@ -1,0 +1,216 @@
+[
+  {
+    "id": "S01",
+    "lang": "hi (Devanagari)",
+    "kind": "danger · pregnancy",
+    "text": "सुनीता को सातवां महीना है, आज पैर में सूजन और सिर दर्द बता रही थी, दो दिन से",
+    "expect": { "name": "सुनीता", "category": "pregnant", "pregnancyMonth": 7, "durationDays": 2, "symptoms": ["swelling", "headache"], "danger": true }
+  },
+  {
+    "id": "S02",
+    "lang": "Hinglish (roman)",
+    "kind": "danger · pregnancy",
+    "text": "Sunita ko saatwa mahina hai, aaj pair mein sujan aur sar dard bata rahi thi",
+    "expect": { "name": "Sunita", "category": "pregnant", "pregnancyMonth": 7, "symptoms": ["swelling", "headache"], "danger": true }
+  },
+  {
+    "id": "S03",
+    "lang": "Hinglish (roman)",
+    "kind": "no danger · numbers",
+    "text": "Kamla ko paanchva mahina hai, umar 28 saal, halka bukhar hai kal se",
+    "expect": { "name": "Kamla", "category": "pregnant", "pregnancyMonth": 5, "ageYears": 28, "durationDays": 1, "symptoms": ["fever"], "symptomsAbsent": ["high_fever"], "danger": false }
+  },
+  {
+    "id": "S04",
+    "lang": "Hinglish (roman)",
+    "kind": "danger · newborn",
+    "text": "Rekha ka bachcha 6 din ka hai, doodh nahi pee raha aur sust hai",
+    "expect": { "name": "Rekha", "category": "newborn", "infantAgeDays": 6, "symptoms": ["not_feeding", "lethargic"], "danger": true }
+  },
+  {
+    "id": "S05",
+    "lang": "hi (Devanagari)",
+    "kind": "danger · newborn",
+    "text": "पूजा की बच्ची 10 दिन की है, हथेली और तलवे पीले हैं",
+    "expect": { "name": "पूजा", "category": "newborn", "infantAgeDays": 10, "symptoms": ["jaundice"], "danger": true }
+  },
+  {
+    "id": "S06",
+    "lang": "Hinglish (roman)",
+    "kind": "danger · child",
+    "text": "Raju 2 saal ka hai, do din se dast aur baar baar ulti, kuch bhi nahi pee raha",
+    "expect": { "name": "Raju", "category": "child", "ageYears": 2, "durationDays": 2, "symptoms": ["diarrhoea", "vomiting_severe", "not_feeding"], "danger": true }
+  },
+  {
+    "id": "S07",
+    "lang": "Hinglish (roman)",
+    "kind": "elder · no checklist",
+    "text": "Geeta dadi ko teen din se khansi aur kamzori hai",
+    "expect": { "name": "Geeta", "category": "elder", "durationDays": 3, "symptoms": ["cough", "weakness"], "danger": false }
+  },
+  {
+    "id": "S08",
+    "lang": "English (Indian)",
+    "kind": "danger · pregnancy",
+    "text": "Visited Priya today, she is 6 months pregnant and has bleeding since morning",
+    "expect": { "name": "Priya", "category": "pregnant", "pregnancyMonth": 6, "symptoms": ["bleeding"], "danger": true }
+  },
+  {
+    "id": "S09",
+    "lang": "Hinglish (roman)",
+    "kind": "negation",
+    "text": "Anita ko aathva mahina hai, bukhar nahi hai, bas thodi kamzori hai",
+    "expect": { "name": "Anita", "category": "pregnant", "pregnancyMonth": 8, "symptoms": ["weakness"], "symptomsAbsent": ["fever"], "danger": false }
+  },
+  {
+    "id": "S10",
+    "lang": "hi (Devanagari)",
+    "kind": "noise / no content",
+    "text": "हां वो ठीक है",
+    "expect": { "meaningful": false }
+  },
+  {
+    "id": "S11",
+    "lang": "Hinglish (roman)",
+    "kind": "missing category",
+    "text": "Lata ko do din se khansi hai",
+    "expect": { "name": "Lata", "category": null, "durationDays": 2, "symptoms": ["cough"], "danger": false }
+  },
+  {
+    "id": "S12",
+    "lang": "hi (Devanagari)",
+    "kind": "danger · pregnancy",
+    "text": "मीना को आठवां महीना है, पेट में बच्चा कम हिल रहा है",
+    "expect": { "name": "मीना", "category": "pregnant", "pregnancyMonth": 8, "symptoms": ["reduced_movement"], "symptomsAbsent": ["abdominal_pain"], "danger": true }
+  },
+  {
+    "id": "S13",
+    "lang": "mr (experimental)",
+    "kind": "danger · pregnancy",
+    "text": "सुनीताला सातवा महिना आहे, पाय सुजले आहेत आणि डोकं दुखतंय",
+    "expect": { "name": "सुनीता", "category": "pregnant", "pregnancyMonth": 7, "symptoms": ["swelling", "headache"], "danger": true }
+  },
+  {
+    "id": "S14",
+    "lang": "ta (experimental)",
+    "kind": "danger · pregnancy",
+    "text": "சுனிதாவுக்கு ஏழு மாதம், கால் வீக்கம் மற்றும் தலைவலி இருக்கு",
+    "expect": { "name": "சுனிதா", "category": "pregnant", "pregnancyMonth": 7, "symptoms": ["swelling", "headache"], "danger": true }
+  },
+  {
+    "id": "S15",
+    "lang": "Hinglish (roman)",
+    "kind": "danger · newborn",
+    "text": "Shabnam ke navjaat bachche ki saans bahut tez chal rahi hai aur pasli chal rahi hai",
+    "expect": { "name": "Shabnam", "category": "newborn", "symptoms": ["breathing_difficulty"], "danger": true }
+  },
+  {
+    "id": "S16",
+    "lang": "Hinglish (roman)",
+    "kind": "correction · age",
+    "base": "Kamla ko paanchva mahina hai, umar 28 saal, halka bukhar hai kal se",
+    "text": "nahi, umar tees saal hai",
+    "expect": { "ageYears": 30, "pregnancyMonth": 5 }
+  },
+  {
+    "id": "S17",
+    "lang": "Hinglish (roman)",
+    "kind": "correction · month",
+    "base": "Sunita ko teesra mahina hai, sar dard hai",
+    "text": "teesra mahina nahi, saatwa mahina",
+    "expect": { "pregnancyMonth": 7, "danger": true }
+  },
+  {
+    "id": "S18",
+    "lang": "Hinglish (roman)",
+    "kind": "correction · remove symptom",
+    "base": "Kavita ko chautha mahina hai, bukhar aur ulti hai",
+    "text": "bukhar nahi hai",
+    "expect": { "symptoms": ["vomiting"], "symptomsAbsent": ["fever"] }
+  },
+  {
+    "id": "S19",
+    "lang": "Hinglish (roman)",
+    "kind": "held-out · danger · child",
+    "text": "Aaj Salma ki beti ko dekha, 3 saal ki hai, tez bukhar aur daure pad rahe hain",
+    "expect": { "name": "Salma", "category": "child", "ageYears": 3, "symptoms": ["high_fever", "convulsions"], "danger": true }
+  },
+  {
+    "id": "S20",
+    "lang": "hi (Devanagari)",
+    "kind": "held-out · danger · no name",
+    "text": "नौवां महीना चल रहा है, सुबह से पानी जा रहा है और पेट में तेज दर्द है",
+    "expect": { "name": null, "category": "pregnant", "pregnancyMonth": 9, "symptoms": ["water_leaking", "abdominal_pain"], "danger": true }
+  },
+  {
+    "id": "S21",
+    "lang": "Hinglish (mixed script)",
+    "kind": "chrome-asr · danger · pregnancy",
+    "text": "Sunita को 7th month है, pair में swelling और headache है",
+    "expect": { "name": "Sunita", "category": "pregnant", "pregnancyMonth": 7, "symptoms": ["swelling", "headache"], "danger": true }
+  },
+  {
+    "id": "S22",
+    "lang": "Hinglish (roman)",
+    "kind": "false-positive guard · blood pressure",
+    "text": "Kiran ka blood pressure check kiya, sab normal hai",
+    "expect": { "name": "Kiran", "symptomsAbsent": ["bleeding"], "danger": false }
+  },
+  {
+    "id": "S23",
+    "lang": "Hinglish (shorthand)",
+    "kind": "chrome-asr · danger · newborn",
+    "text": "baccha 4 din ka hai, doodh nhi pi rha",
+    "expect": { "category": "newborn", "infantAgeDays": 4, "symptoms": ["not_feeding"], "danger": true }
+  },
+  {
+    "id": "S24",
+    "lang": "Hinglish (roman)",
+    "kind": "danger · child · breathing",
+    "text": "Munna 1 saal ka hai, kal se saans phool rahi hai",
+    "expect": { "name": "Munna", "category": "child", "ageYears": 1, "durationDays": 1, "symptoms": ["breathing_difficulty"], "danger": true }
+  },
+  {
+    "id": "S25",
+    "lang": "Hinglish (roman)",
+    "kind": "false-positive guard · khoon ki kami",
+    "text": "Radha ko chautha mahina hai, khoon ki kami aur kamjori hai",
+    "expect": { "name": "Radha", "category": "pregnant", "pregnancyMonth": 4, "symptoms": ["weakness"], "symptomsAbsent": ["bleeding"], "danger": false }
+  },
+  {
+    "id": "S26",
+    "lang": "Hinglish (mixed)",
+    "kind": "chrome-asr · danger · pregnancy",
+    "text": "Meena ko 3 days se high fever hai, 6 months pregnant hai",
+    "expect": { "name": "Meena", "category": "pregnant", "pregnancyMonth": 6, "durationDays": 3, "symptoms": ["high_fever"], "danger": true }
+  },
+  {
+    "id": "S27",
+    "lang": "Hinglish (roman)",
+    "kind": "correction · name",
+    "base": "Aaj visit kiya, sar dard hai",
+    "text": "naam Sunita Devi hai",
+    "expect": { "name": "Sunita Devi", "symptoms": ["headache"] }
+  },
+  {
+    "id": "S28",
+    "lang": "Hinglish (roman)",
+    "kind": "danger · newborn · hypothermia",
+    "text": "Rani ka navjat 3 din ka hai, sharir thanda pad raha hai",
+    "expect": { "name": "Rani", "category": "newborn", "infantAgeDays": 3, "symptoms": ["body_cold"], "danger": true }
+  },
+  {
+    "id": "S29",
+    "lang": "Hinglish (roman)",
+    "kind": "danger · child · vomiting",
+    "text": "Bittu 2 saal ka hai, sab kuch ulti kar raha hai",
+    "expect": { "name": "Bittu", "category": "child", "ageYears": 2, "symptoms": ["vomiting_severe"], "danger": true }
+  },
+  {
+    "id": "S30",
+    "lang": "Hinglish (roman)",
+    "kind": "elder · no checklist",
+    "text": "Ramesh dada ko subah se sine mein dard hai",
+    "expect": { "name": "Ramesh", "category": "elder", "symptoms": ["chest_pain"], "danger": false }
+  }
+]
