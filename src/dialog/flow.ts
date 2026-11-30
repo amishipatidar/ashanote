@@ -1,0 +1,310 @@
+/**
+ * The voice conversation for one home visit, written as an explicit sequence of
+ * steps. Voice and tap answers go through the same `listen()` so every step can be
+ * answered either way.
+ *
+ *  promptVisit → listen → [retry once on noise] → [tap fallback after 2 failures]
+ *  → extract → ask missing category → ask/confirm name → read back → yes / no+correction (loop)
+ *  → confirm low-confidence danger signs → checklist → save → spoken outcome
+ */
+import { applyCorrection, classifyYesNo } from '../nlu/corrections';
+import { detectCategoryWords, extract, isMeaningful, parseNameAnswer } from '../nlu/extract';
+import { normalize } from '../nlu/normalize';
+import { emptyRecord, type Category, type Lang, type SymptomId, type VisitRecord } from '../nlu/types';
+import { evaluateDanger, hasChecklist, type DangerFlag } from '../safety/dangerRules';
+import { displaySymptoms, summarize } from '../i18n/format';
+import { langMeta, STRINGS, type Strings } from '../i18n/strings';
+import type { Synth } from '../speech/synth';
+import type { ListenResult, Recognizer } from '../speech/types';
+
+/** Below this, treat the utterance as noise and ask again. */
+export const VERY_LOW_CONFIDENCE = 0.35;
+/** Below this, confirm any danger sign before alerting. */
+export const CONFIRM_CONFIDENCE = 0.7;
+
+export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'fallback' | 'done' | 'error';
+export type Expect = 'visit' | 'yesno' | 'correction' | 'name' | 'category' | 'none';
+export type Outcome = 'referral' | 'nomatch' | 'nochecklist';
+
+export interface FlowState {
+  phase: Phase;
+  expect: Expect;
+  assistant: string;
+  transcript: string;
+  interim: string;
+  record: VisitRecord | null;
+  flags: DangerFlag[];
+  attempt: number;
+  outcome: Outcome | null;
+  error: string | null;
+  lastConfidence: number;
+  inFallback: boolean;
+}
+
+export const initialFlowState: FlowState = {
+  phase: 'idle',
+  expect: 'none',
+  assistant: '',
+  transcript: '',
+  interim: '',
+  record: null,
+  flags: [],
+  attempt: 0,
+  outcome: null,
+  error: null,
+  lastConfidence: -1,
+  inFallback: false,
+};
+
+export interface FallbackInput {
+  category: Category;
+  symptoms: SymptomId[];
+  name: string | null;
+}
+
+export interface FlowDeps {
+  recognizer: Recognizer;
+  synth: Synth;
+  lang: Lang;
+  onChange: (s: FlowState) => void;
+  onSave: (record: VisitRecord, flags: DangerFlag[]) => void;
+}
+
+class Cancelled extends Error {}
+
+export class VisitFlow {
+  private s: FlowState = { ...initialFlowState };
+  private cancelled = false;
+  private tapResolver: ((r: ListenResult) => void) | null = null;
+  private fallbackResolver: ((f: FallbackInput) => void) | null = null;
+  private t: Strings;
+  private bcp47: string;
+
+  constructor(private deps: FlowDeps) {
+    this.t = STRINGS[deps.lang];
+    this.bcp47 = langMeta(deps.lang).bcp47;
+  }
+
+  get state(): FlowState {
+    return this.s;
+  }
+
+  private set(p: Partial<FlowState>) {
+    this.s = { ...this.s, ...p };
+    this.deps.onChange(this.s);
+  }
+
+  private guard() {
+    if (this.cancelled) throw new Cancelled();
+  }
+
+  private async say(text: string) {
+    this.guard();
+    this.set({ phase: 'speaking', assistant: text, expect: 'none' });
+    await this.deps.synth.speak(text, this.bcp47);
+    this.guard();
+  }
+
+  private listen(expect: Expect, continuous = false): Promise<ListenResult> {
+    this.guard();
+    this.set({ phase: 'listening', expect, interim: '' });
+    return new Promise<ListenResult>((resolve) => {
+      let settled = false;
+      const fin = (r: ListenResult) => {
+        if (settled) return;
+        settled = true;
+        this.tapResolver = null;
+        resolve(r);
+      };
+      this.tapResolver = (r) => {
+        fin(r);
+        this.deps.recognizer.abort();
+      };
+      this.deps.recognizer
+        .listen({
+          lang: this.bcp47,
+          continuous,
+          maxMs: continuous ? 60000 : 8000,
+          silenceMs: continuous ? 2500 : 1200,
+          onInterim: (text) => this.set({ interim: text }),
+        })
+        .then(fin);
+    }).then((r) => {
+      this.guard();
+      this.set({ interim: '', transcript: r.transcript || this.s.transcript, lastConfidence: r.confidence });
+      return r;
+    });
+  }
+
+  /** Answer the current question by tapping (same path as voice). */
+  tap(text: string) {
+    this.tapResolver?.({ status: 'ok', transcript: text, confidence: 1, viaTap: true });
+  }
+
+  /** "Done speaking" button. */
+  stopListening() {
+    this.deps.recognizer.stop();
+  }
+
+  cancel() {
+    this.cancelled = true;
+    this.deps.synth.cancel();
+    this.deps.recognizer.abort();
+    this.tapResolver?.({ status: 'aborted', transcript: '', confidence: -1 });
+  }
+
+  submitFallback(input: FallbackInput) {
+    this.fallbackResolver?.(input);
+  }
+
+  /** Voice capture of the name from the tap-fallback screen. */
+  async captureName(): Promise<string | null> {
+    const r = await this.listen('name');
+    this.set({ phase: 'fallback' });
+    return r.status === 'ok' ? parseNameAnswer(r.transcript) : null;
+  }
+
+  async run(): Promise<void> {
+    const t = this.t;
+    try {
+      // 1. Main note, with one retry, then tap fallback.
+      let rec: VisitRecord | null = null;
+      let prompt = t.promptVisit;
+      for (let attempt = 1; attempt <= 2 && !rec; attempt++) {
+        this.set({ attempt });
+        await this.say(prompt);
+        const r = await this.listen('visit', true);
+        if (r.status === 'unsupported' || r.status === 'denied' || r.status === 'network') {
+          this.set({
+            error: r.status === 'denied' ? t.micDenied : r.status === 'network' ? t.speechNetworkError : t.unsupported,
+          });
+          break;
+        }
+        const tooUnsure = r.confidence >= 0 && r.confidence < VERY_LOW_CONFIDENCE;
+        if (r.status === 'ok' && r.transcript.trim() && !tooUnsure) {
+          this.set({ phase: 'thinking' });
+          const candidate = extract(r.transcript, r.confidence >= 0 ? r.confidence : 1);
+          if (isMeaningful(candidate)) rec = candidate;
+        }
+        prompt = t.noiseRetry;
+      }
+
+      if (!rec) {
+        await this.say(t.fallbackIntro);
+        rec = await this.fallback();
+        return await this.finish(rec);
+      }
+      this.set({ record: rec });
+
+      // 2. One short follow-up for a missing category.
+      if (!rec.category.value) {
+        await this.say(t.askCategory);
+        const r = await this.listen('category');
+        const c = detectCategoryWords(normalize(r.transcript).text);
+        rec = { ...rec, category: { value: c ?? 'other', confidence: c ? 0.95 : 0.3 } };
+        this.set({ record: rec });
+      }
+
+      // 3. Name: ask if missing; confirm if unsure. Never auto-correct.
+      if (!rec.name.value) {
+        await this.say(t.askName);
+        const r = await this.listen('name');
+        const nm = parseNameAnswer(r.transcript);
+        if (nm) rec = { ...rec, name: { value: nm, confidence: 0.9 } };
+        this.set({ record: rec });
+      } else if (rec.name.confidence < 0.7) {
+        await this.say(t.confirmName(rec.name.value));
+        const yn = classifyYesNo((await this.listen('yesno')).transcript);
+        if (yn.intent === 'no') {
+          await this.say(t.askName);
+          const nm = parseNameAnswer((await this.listen('name')).transcript);
+          rec = { ...rec, name: { value: nm, confidence: nm ? 0.9 : 0 } };
+        } else {
+          rec = { ...rec, name: { ...rec.name, confidence: 0.95 } };
+        }
+        this.set({ record: rec });
+      }
+
+      // 4. Read back; accept yes, or a spoken correction. Up to 4 rounds.
+      for (let round = 0; round < 4; round++) {
+        await this.say(`${summarize(rec, t)} ${t.sahiHai}`);
+        const r = await this.listen('yesno');
+        const yn = classifyYesNo(r.transcript);
+        if (yn.intent === 'yes') break;
+
+        let correction = '';
+        if (yn.intent === 'no') {
+          if (yn.remainder.trim()) {
+            const res = applyCorrection(rec, yn.remainder);
+            if (res.changed.length) {
+              rec = res.record;
+              this.set({ record: rec });
+              continue;
+            }
+          }
+          await this.say(t.askCorrection);
+          correction = (await this.listen('correction')).transcript;
+        } else {
+          correction = r.transcript; // maybe she said the correction directly
+        }
+        const res = applyCorrection(rec, correction);
+        if (res.changed.length) {
+          rec = res.record;
+          this.set({ record: rec });
+        } else {
+          await this.say(`${t.didntUnderstand} ${t.sayYesNo}`);
+        }
+      }
+
+      // 5. Danger signs heard with low confidence are confirmed one by one.
+      rec = await this.confirmUnsureDangerSigns(rec);
+      await this.finish(rec);
+    } catch (e) {
+      if (e instanceof Cancelled) return;
+      this.set({ phase: 'error', error: String(e) });
+    }
+  }
+
+  private async confirmUnsureDangerSigns(rec: VisitRecord): Promise<VisitRecord> {
+    if (rec.symptomConfidence >= CONFIRM_CONFIDENCE) return rec;
+    const flags = evaluateDanger(rec);
+    const symptoms = [...new Set(flags.map((f) => f.symptom))];
+    let out = rec;
+    for (const s of symptoms) {
+      await this.say(this.t.confirmSymptom(this.t.symptoms[s]));
+      const yn = classifyYesNo((await this.listen('yesno')).transcript);
+      if (yn.intent === 'no') out = { ...out, symptoms: out.symptoms.filter((x) => x !== s) };
+      this.set({ record: out });
+    }
+    return { ...out, symptomConfidence: 1 };
+  }
+
+  private fallback(): Promise<VisitRecord> {
+    return new Promise((resolve) => {
+      this.fallbackResolver = (f) => {
+        this.fallbackResolver = null;
+        this.set({ inFallback: false });
+        const rec = emptyRecord('(tap input)');
+        rec.category = { value: f.category, confidence: 1 };
+        rec.symptoms = f.symptoms;
+        rec.name = { value: f.name, confidence: f.name ? 0.9 : 0 };
+        resolve(rec);
+      };
+      this.set({ phase: 'fallback', expect: 'none', inFallback: true });
+    });
+  }
+
+  private async finish(rec: VisitRecord) {
+    const t = this.t;
+    if (!rec.category.value) rec = { ...rec, category: { value: 'other', confidence: 0.3 } };
+    const flags = evaluateDanger(rec);
+    const outcome: Outcome = flags.length ? 'referral' : hasChecklist(rec.category.value) ? 'nomatch' : 'nochecklist';
+    const final: VisitRecord = { ...rec, followUp: flags.length ? t.referFollowUp : rec.followUp };
+    this.deps.onSave(final, flags);
+    this.set({ record: final, flags, outcome });
+    const reasons = [...new Set(displaySymptoms(flags.map((f) => f.symptom)))].map((s) => t.symptoms[s]).join(', ');
+    const msg = outcome === 'referral' ? t.referral(reasons) : outcome === 'nomatch' ? t.savedNoMatch : t.savedNoChecklist;
+    await this.say(msg);
+    this.set({ phase: 'done', expect: 'none' });
+  }
+}

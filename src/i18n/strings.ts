@@ -1,0 +1,397 @@
+import type { Category, Lang, SymptomId } from '../nlu/types';
+
+export interface LangMeta {
+  code: Lang;
+  label: string;
+  /** BCP-47 tag for speech recognition and synthesis */
+  bcp47: string;
+  experimental: boolean;
+}
+
+export const LANGS: LangMeta[] = [
+  { code: 'hi', label: 'हिन्दी', bcp47: 'hi-IN', experimental: false },
+  { code: 'en', label: 'English', bcp47: 'en-IN', experimental: false },
+  { code: 'mr', label: 'मराठी', bcp47: 'mr-IN', experimental: true },
+  { code: 'ta', label: 'தமிழ்', bcp47: 'ta-IN', experimental: true },
+];
+
+export interface Strings {
+  tagline: string;
+  tapToSpeak: string;
+  newVisit: string;
+  listening: string;
+  thinking: string;
+  speaking: string;
+  done: string;
+  cancel: string;
+  yes: string;
+  no: string;
+  save: string;
+  home: string;
+  todayVisits: string;
+  noVisits: string;
+  sample: string;
+  demo: string;
+  live: string;
+  demoBanner: string;
+  experimental: string;
+  notice: string;
+  sourcesLink: string;
+  settings: string;
+  language: string;
+  demoMode: string;
+  scenario: string;
+  clearData: string;
+  close: string;
+  unsupported: string;
+  micDenied: string;
+  speechNetworkError: string;
+  switchToDemo: string;
+  // spoken prompts
+  promptVisit: string;
+  noiseRetry: string;
+  fallbackIntro: string;
+  askCategory: string;
+  askName: string;
+  confirmName: (name: string) => string;
+  sahiHai: string;
+  askCorrection: string;
+  didntUnderstand: string;
+  sayYesNo: string;
+  confirmSymptom: (symptom: string) => string;
+  referral: (reasons: string) => string;
+  savedNoMatch: string;
+  savedNoChecklist: string;
+  // record card
+  fName: string;
+  fCategory: string;
+  fSymptoms: string;
+  fDuration: string;
+  fAge: string;
+  fFollowUp: string;
+  nameUnknown: string;
+  nameLater: string;
+  referTitle: string;
+  referFollowUp: string;
+  noChecklistNote: string;
+  matchedSign: string;
+  pregMonth: (n: number) => string;
+  years: (n: number) => string;
+  months: (n: number) => string;
+  days: (n: number) => string;
+  sinceDays: (n: number) => string;
+  tapCategory: string;
+  tapSymptoms: string;
+  speakName: string;
+  categories: Record<Category, string>;
+  symptoms: Record<SymptomId, string>;
+}
+
+const hi: Strings = {
+  tagline: 'बोलकर विज़िट दर्ज करें',
+  tapToSpeak: 'बोलने के लिए दबाएं',
+  newVisit: 'नई विज़िट',
+  listening: 'सुन रहे हैं…',
+  thinking: 'समझ रहे हैं…',
+  speaking: 'बोल रहे हैं…',
+  done: 'हो गया',
+  cancel: 'रद्द करें',
+  yes: 'हाँ',
+  no: 'नहीं',
+  save: 'सेव करें',
+  home: 'होम',
+  todayVisits: 'आज की विज़िट',
+  noVisits: 'अभी कोई विज़िट नहीं',
+  sample: 'नमूना',
+  demo: 'डेमो',
+  live: 'लाइव',
+  demoBanner: 'डेमो मोड: पहले से लिखी आवाज़, असली माइक नहीं',
+  experimental: 'प्रायोगिक',
+  notice: 'यह ऐप बीमारी की पहचान (डायग्नोसिस) नहीं करता और दवा नहीं बताता। यह सिर्फ़ आपकी बात को व्यवस्थित करता है और सरकारी चेकलिस्ट के खतरे के लक्षण दिखाता है। फ़ैसला ASHA, ANM और डॉक्टर का है।',
+  sourcesLink: 'खतरे के लक्षण: स्रोत',
+  settings: 'सेटिंग्स',
+  language: 'भाषा',
+  demoMode: 'डेमो मोड',
+  scenario: 'डेमो सीन',
+  clearData: 'सारा डेटा मिटाएं',
+  close: 'बंद करें',
+  unsupported: 'इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। Chrome इस्तेमाल करें या डेमो मोड चालू करें।',
+  micDenied: 'माइक की अनुमति नहीं मिली। ब्राउज़र सेटिंग में माइक चालू करें।',
+  speechNetworkError: 'वॉइस सेवा उपलब्ध नहीं है (Brave या ऑफ़लाइन में आम है)। नीचे से चुनें या डेमो मोड चालू करें।',
+  switchToDemo: 'डेमो मोड चालू करें',
+  promptVisit: 'विज़िट के बारे में बोलिए।',
+  noiseRetry: 'आवाज़ साफ़ नहीं आई, दोबारा बोलिए।',
+  fallbackIntro: 'कोई बात नहीं। नीचे से चुनिए।',
+  askCategory: 'यह कौन हैं — गर्भवती महिला, नवजात, बच्चा या बुज़ुर्ग?',
+  askName: 'उनका नाम क्या है?',
+  confirmName: (n) => `नाम ${n} है। सही है?`,
+  sahiHai: 'सही है?',
+  askCorrection: 'क्या बदलना है?',
+  didntUnderstand: 'समझ नहीं आया।',
+  sayYesNo: 'हाँ या नहीं बोलिए।',
+  confirmSymptom: (s) => `क्या ${s} है? हाँ या नहीं बोलिए।`,
+  referral: (r) => `यह केस स्वास्थ्य केंद्र भेजना चाहिए। कारण: ${r}।`,
+  savedNoMatch: 'विज़िट सेव हो गई। चेकलिस्ट का कोई खतरे का लक्षण मेल नहीं खाया। शक हो तो ANM से बात करें।',
+  savedNoChecklist: 'विज़िट सेव हो गई। इस श्रेणी के लिए ऐप में कोई सरकारी चेकलिस्ट नहीं है।',
+  fName: 'नाम',
+  fCategory: 'श्रेणी',
+  fSymptoms: 'लक्षण',
+  fDuration: 'कब से',
+  fAge: 'उम्र',
+  fFollowUp: 'आगे',
+  nameUnknown: 'नाम नहीं मिला',
+  nameLater: 'नाम बाद में',
+  referTitle: 'स्वास्थ्य केंद्र रेफ़र करें',
+  referFollowUp: 'आज ही स्वास्थ्य केंद्र रेफ़र करें',
+  noChecklistNote: 'इस श्रेणी के लिए कोई चेकलिस्ट नहीं — सिर्फ़ रिकॉर्ड।',
+  matchedSign: 'चेकलिस्ट में दर्ज लक्षण',
+  pregMonth: (n) => `${n} महीना`,
+  years: (n) => `${n} साल`,
+  months: (n) => `${n} महीने`,
+  days: (n) => `${n} दिन`,
+  sinceDays: (n) => `${n} दिन से`,
+  tapCategory: 'यह कौन हैं?',
+  tapSymptoms: 'क्या लक्षण हैं?',
+  speakName: 'नाम बोलें',
+  categories: { pregnant: 'गर्भवती महिला', newborn: 'नवजात', child: 'बच्चा', elder: 'बुज़ुर्ग', other: 'अन्य' },
+  symptoms: {
+    swelling: 'सूजन',
+    headache: 'सिर दर्द',
+    blurred_vision: 'धुंधला दिखना',
+    dizziness: 'चक्कर',
+    bleeding: 'खून आना',
+    convulsions: 'दौरे / झटके',
+    fever: 'बुखार',
+    high_fever: 'तेज़ बुखार',
+    body_cold: 'शरीर ठंडा',
+    breathing_difficulty: 'सांस में तकलीफ़',
+    not_feeding: 'दूध / पानी नहीं पी रहा',
+    vomiting: 'उल्टी',
+    vomiting_severe: 'बार-बार उल्टी',
+    lethargic: 'सुस्ती / बेहोशी',
+    reduced_movement: 'हलचल कम',
+    abdominal_pain: 'पेट दर्द',
+    water_leaking: 'पानी जाना',
+    jaundice: 'पीलिया',
+    umbilical_or_eye_pus: 'नाभि / आँख से मवाद',
+    cough: 'खांसी',
+    diarrhoea: 'दस्त',
+    chest_pain: 'सीने में दर्द',
+    weakness: 'कमज़ोरी',
+  },
+};
+
+const en: Strings = {
+  tagline: 'Record home visits by speaking',
+  tapToSpeak: 'Tap to speak',
+  newVisit: 'New visit',
+  listening: 'Listening…',
+  thinking: 'Understanding…',
+  speaking: 'Speaking…',
+  done: 'Done',
+  cancel: 'Cancel',
+  yes: 'Yes',
+  no: 'No',
+  save: 'Save',
+  home: 'Home',
+  todayVisits: "Today's visits",
+  noVisits: 'No visits yet',
+  sample: 'Sample',
+  demo: 'DEMO',
+  live: 'LIVE',
+  demoBanner: 'DEMO MODE: pre-scripted speech, not the live microphone',
+  experimental: 'Experimental',
+  notice: 'This app does not diagnose and never recommends medicines. It organises what you said and highlights danger signs listed in government checklists. The ASHA, ANM and doctor decide.',
+  sourcesLink: 'Danger-sign sources',
+  settings: 'Settings',
+  language: 'Language',
+  demoMode: 'Demo Mode',
+  scenario: 'Demo scenario',
+  clearData: 'Clear all data',
+  close: 'Close',
+  unsupported: 'Speech recognition is not available in this browser. Use Chrome, or turn on Demo Mode.',
+  micDenied: 'Microphone permission was denied. Enable the microphone in browser settings.',
+  speechNetworkError: 'Browser speech service is unreachable (common in Brave or offline). Choose below or switch to Demo Mode.',
+  switchToDemo: 'Switch to Demo Mode',
+  promptVisit: 'Tell me about the visit.',
+  noiseRetry: "I couldn't hear clearly. Please say it again.",
+  fallbackIntro: 'No problem. Please choose below.',
+  askCategory: 'Who is this — a pregnant woman, newborn, child or elder?',
+  askName: 'What is their name?',
+  confirmName: (n) => `The name is ${n}. Is that right?`,
+  sahiHai: 'Is that right?',
+  askCorrection: 'What should I change?',
+  didntUnderstand: "I didn't understand.",
+  sayYesNo: 'Please say yes or no.',
+  confirmSymptom: (s) => `Is there ${s}? Please say yes or no.`,
+  referral: (r) => `This case should be referred to the health centre. Reason: ${r}.`,
+  savedNoMatch: 'Visit saved. No checklist danger sign matched. If in doubt, talk to the ANM.',
+  savedNoChecklist: 'Visit saved. The app has no government checklist for this category.',
+  fName: 'Name',
+  fCategory: 'Category',
+  fSymptoms: 'Symptoms',
+  fDuration: 'Since',
+  fAge: 'Age',
+  fFollowUp: 'Next',
+  nameUnknown: 'Name not found',
+  nameLater: 'Name later',
+  referTitle: 'Refer to health centre',
+  referFollowUp: 'Refer to health centre today',
+  noChecklistNote: 'No checklist for this category — record only.',
+  matchedSign: 'Listed danger sign',
+  pregMonth: (n) => `month ${n}`,
+  years: (n) => `${n} years`,
+  months: (n) => `${n} months`,
+  days: (n) => `${n} days`,
+  sinceDays: (n) => `for ${n} days`,
+  tapCategory: 'Who is this?',
+  tapSymptoms: 'Which symptoms?',
+  speakName: 'Say name',
+  categories: { pregnant: 'Pregnant woman', newborn: 'Newborn', child: 'Child', elder: 'Elder', other: 'Other' },
+  symptoms: {
+    swelling: 'swelling',
+    headache: 'headache',
+    blurred_vision: 'blurred vision',
+    dizziness: 'dizziness',
+    bleeding: 'bleeding',
+    convulsions: 'fits / convulsions',
+    fever: 'fever',
+    high_fever: 'high fever',
+    body_cold: 'body cold to touch',
+    breathing_difficulty: 'difficulty breathing',
+    not_feeding: 'not feeding / drinking',
+    vomiting: 'vomiting',
+    vomiting_severe: 'vomiting everything',
+    lethargic: 'lethargic / unconscious',
+    reduced_movement: 'reduced movement',
+    abdominal_pain: 'abdominal pain',
+    water_leaking: 'leaking water',
+    jaundice: 'jaundice (yellow)',
+    umbilical_or_eye_pus: 'pus from cord / eyes',
+    cough: 'cough',
+    diarrhoea: 'diarrhoea',
+    chest_pain: 'chest pain',
+    weakness: 'weakness',
+  },
+};
+
+const mr: Strings = {
+  ...hi,
+  tagline: 'बोलून भेट नोंदवा',
+  tapToSpeak: 'बोलण्यासाठी दाबा',
+  newVisit: 'नवीन भेट',
+  listening: 'ऐकत आहे…',
+  thinking: 'समजून घेत आहे…',
+  speaking: 'बोलत आहे…',
+  done: 'झाले',
+  cancel: 'रद्द करा',
+  yes: 'हो',
+  no: 'नाही',
+  save: 'सेव्ह करा',
+  todayVisits: 'आजच्या भेटी',
+  noVisits: 'अजून भेट नाही',
+  demoBanner: 'डेमो मोड: आधी लिहिलेला आवाज, खरा माइक नाही',
+  experimental: 'प्रायोगिक',
+  notice: 'हे ॲप निदान करत नाही आणि औषध सांगत नाही. ते फक्त तुमचे बोलणे व्यवस्थित करते आणि सरकारी यादीतील धोक्याची लक्षणे दाखवते.',
+  promptVisit: 'भेटीबद्दल सांगा.',
+  noiseRetry: 'आवाज स्पष्ट आला नाही, पुन्हा बोला.',
+  fallbackIntro: 'काही हरकत नाही. खालून निवडा.',
+  askCategory: 'हे कोण आहेत — गरोदर महिला, नवजात बाळ, मूल की वृद्ध?',
+  askName: 'त्यांचे नाव काय आहे?',
+  confirmName: (n) => `नाव ${n} आहे. बरोबर आहे का?`,
+  sahiHai: 'बरोबर आहे का?',
+  askCorrection: 'काय बदलायचे आहे?',
+  didntUnderstand: 'समजले नाही.',
+  sayYesNo: 'हो किंवा नाही म्हणा.',
+  confirmSymptom: (s) => `${s} आहे का? हो किंवा नाही म्हणा.`,
+  referral: (r) => `हे प्रकरण आरोग्य केंद्रात पाठवावे. कारण: ${r}.`,
+  savedNoMatch: 'भेट सेव्ह झाली. यादीतील कोणतेही धोक्याचे लक्षण जुळले नाही. शंका असल्यास ANM शी बोला.',
+  savedNoChecklist: 'भेट सेव्ह झाली. या गटासाठी ॲपमध्ये सरकारी यादी नाही.',
+  referTitle: 'आरोग्य केंद्रात पाठवा',
+  referFollowUp: 'आजच आरोग्य केंद्रात पाठवा',
+  pregMonth: (n) => `${n} वा महिना`,
+  years: (n) => `${n} वर्षे`,
+  months: (n) => `${n} महिने`,
+  days: (n) => `${n} दिवस`,
+  sinceDays: (n) => `${n} दिवसांपासून`,
+  categories: { pregnant: 'गरोदर महिला', newborn: 'नवजात बाळ', child: 'मूल', elder: 'वृद्ध', other: 'इतर' },
+  symptoms: {
+    ...hi.symptoms,
+    swelling: 'सूज',
+    headache: 'डोकेदुखी',
+    bleeding: 'रक्तस्राव',
+    fever: 'ताप',
+    high_fever: 'जास्त ताप',
+    breathing_difficulty: 'श्वास घेण्यास त्रास',
+    not_feeding: 'दूध पीत नाही',
+    vomiting: 'उलटी',
+    reduced_movement: 'हालचाल कमी',
+    abdominal_pain: 'पोटदुखी',
+    jaundice: 'कावीळ',
+    cough: 'खोकला',
+    weakness: 'अशक्तपणा',
+  },
+};
+
+const ta: Strings = {
+  ...en,
+  tagline: 'பேசி வருகையைப் பதிவு செய்யுங்கள்',
+  tapToSpeak: 'பேச அழுத்தவும்',
+  newVisit: 'புதிய வருகை',
+  listening: 'கேட்கிறது…',
+  thinking: 'புரிந்துகொள்கிறது…',
+  speaking: 'பேசுகிறது…',
+  done: 'முடிந்தது',
+  cancel: 'ரத்து',
+  yes: 'ஆம்',
+  no: 'இல்லை',
+  save: 'சேமி',
+  todayVisits: 'இன்றைய வருகைகள்',
+  noVisits: 'இன்னும் வருகை இல்லை',
+  demoBanner: 'டெமோ முறை: முன்பே எழுதிய பேச்சு, நேரடி மைக் அல்ல',
+  experimental: 'சோதனை',
+  notice: 'இந்த செயலி நோயறிதல் செய்யாது, மருந்து பரிந்துரைக்காது. நீங்கள் சொன்னதை ஒழுங்குபடுத்தி, அரசு பட்டியலில் உள்ள அபாய அறிகுறிகளைக் காட்டும்.',
+  promptVisit: 'வருகையைப் பற்றி சொல்லுங்கள்.',
+  noiseRetry: 'குரல் தெளிவாக இல்லை, மீண்டும் சொல்லுங்கள்.',
+  fallbackIntro: 'பரவாயில்லை. கீழே தேர்வு செய்யுங்கள்.',
+  askCategory: 'இவர் யார் — கர்ப்பிணி, பிறந்த குழந்தை, குழந்தை அல்லது முதியவர்?',
+  askName: 'அவர் பெயர் என்ன?',
+  confirmName: (n) => `பெயர் ${n}. சரியா?`,
+  sahiHai: 'சரியா?',
+  askCorrection: 'எதை மாற்ற வேண்டும்?',
+  didntUnderstand: 'புரியவில்லை.',
+  sayYesNo: 'ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.',
+  confirmSymptom: (s) => `${s} இருக்கிறதா? ஆம் அல்லது இல்லை சொல்லுங்கள்.`,
+  referral: (r) => `இவரை சுகாதார நிலையத்திற்கு அனுப்ப வேண்டும். காரணம்: ${r}.`,
+  savedNoMatch: 'வருகை சேமிக்கப்பட்டது. பட்டியலில் உள்ள அபாய அறிகுறி எதுவும் பொருந்தவில்லை. சந்தேகம் இருந்தால் ANM-இடம் பேசுங்கள்.',
+  savedNoChecklist: 'வருகை சேமிக்கப்பட்டது. இந்த வகைக்கு அரசு பட்டியல் இல்லை.',
+  referTitle: 'சுகாதார நிலையத்திற்கு அனுப்பவும்',
+  referFollowUp: 'இன்றே சுகாதார நிலையத்திற்கு அனுப்பவும்',
+  pregMonth: (n) => `${n} வது மாதம்`,
+  years: (n) => `${n} வயது`,
+  months: (n) => `${n} மாதம்`,
+  days: (n) => `${n} நாள்`,
+  sinceDays: (n) => `${n} நாட்களாக`,
+  categories: { pregnant: 'கர்ப்பிணி', newborn: 'பிறந்த குழந்தை', child: 'குழந்தை', elder: 'முதியவர்', other: 'மற்றவர்' },
+  symptoms: {
+    ...en.symptoms,
+    swelling: 'வீக்கம்',
+    headache: 'தலைவலி',
+    bleeding: 'இரத்தப்போக்கு',
+    convulsions: 'வலிப்பு',
+    fever: 'காய்ச்சல்',
+    high_fever: 'அதிக காய்ச்சல்',
+    breathing_difficulty: 'மூச்சுத் திணறல்',
+    vomiting: 'வாந்தி',
+    abdominal_pain: 'வயிற்று வலி',
+    jaundice: 'மஞ்சள் காமாலை',
+    cough: 'இருமல்',
+    weakness: 'பலவீனம்',
+  },
+};
+
+export const STRINGS: Record<Lang, Strings> = { hi, en, mr, ta };
+
+export function langMeta(code: Lang): LangMeta {
+  return LANGS.find((l) => l.code === code) ?? LANGS[0];
+}
