@@ -34,6 +34,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     description: 'Wrong age heard → "no" → "age 30 years" → re-read → confirm',
     steps: [
       { text: 'Kamla is 5 months pregnant, age 28 years, mild fever since yesterday' },
+      { text: 'haan' }, // Confirm the low-confidence name before correcting the read-back.
       { text: 'nahi' },
       { text: 'age 30 years' },
       { text: 'haan' },

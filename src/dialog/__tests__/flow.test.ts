@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { DemoRecognizer, demoScenarioForLang } from '../../speech/demo';
+import { STRINGS } from '../../i18n/strings';
 import { VisitFlow } from '../flow';
 import type { DangerFlag } from '../../safety/dangerRules';
 import type { VisitRecord } from '../../nlu/types';
@@ -151,5 +153,78 @@ describe('VisitFlow end-to-end', () => {
     await flow.run();
     expect(flow.state.error).toContain('Brave');
     expect(flow.state.phase).toBe('done');
+  });
+});
+
+
+describe('explicit confirmation before saving', () => {
+  it.each(['banana', '', 'no'])('does not save after four unconfirmed replies: %j', async (reply) => {
+    const steps: Partial<ListenResult>[] = [
+      { transcript: 'name Sunita, 7 months pregnant, headache' },
+    ];
+    for (let i = 0; i < 4; i++) {
+      steps.push({ transcript: reply, status: reply ? 'ok' : 'no-speech' });
+      if (reply === 'no') steps.push({ transcript: 'banana' });
+    }
+    const { state, saved } = await runFlow(steps);
+    expect(saved).toBeNull();
+    expect(state.phase).toBe('error');
+    expect(state.error).toContain('not saved');
+    expect(state.record?.name.value).toBe('Sunita');
+    expect(state.outcome).toBeNull();
+  });
+
+  it('does not save a correction on the last round without confirming it', async () => {
+    const { saved, state } = await runFlow([
+      { transcript: 'name Kamla, 5 months pregnant, age 28 years' },
+      ...['banana', 'banana', 'banana', 'age 30 years'].map((transcript) => ({ transcript })),
+    ]);
+    expect(saved).toBeNull();
+    expect(state.record?.ageYears).toBe(30);
+    expect(state.phase).toBe('error');
+  });
+
+  it('still saves when the fourth reply is an explicit yes', async () => {
+    const { saved, state } = await runFlow([
+      { transcript: 'name Sunita, 7 months pregnant, headache' },
+      ...['banana', 'banana', 'banana', 'yes'].map((transcript) => ({ transcript })),
+    ]);
+    expect(saved?.rec.name.value).toBe('Sunita');
+    expect(state.phase).toBe('done');
+  });
+
+  it.each(['banana', ''])('does not treat an unclear danger-sign answer as confirmation: %j', async (transcript) => {
+    const { saved, state } = await runFlow([
+      { transcript: 'name Meena, 8 months pregnant, bleeding', confidence: 0.55 },
+      { transcript: 'yes' },
+      { transcript, status: transcript ? 'ok' : 'no-speech' },
+    ]);
+    expect(saved).toBeNull();
+    expect(state.phase).toBe('error');
+    expect(state.error).toContain('not saved');
+  });
+});
+
+describe('actual correction demo scripts', () => {
+  it.each(['en', 'hi', 'mr', 'ta'] as const)('preserves the name and corrects age to 30 in %s', async (lang) => {
+    vi.useFakeTimers();
+    try {
+      const onSave = vi.fn();
+      const flow = new VisitFlow({
+        recognizer: new DemoRecognizer(demoScenarioForLang('correction', lang), STRINGS[lang].yes, STRINGS[lang].no),
+        synth: new SilentSynth(), lang, onChange: () => {}, onSave,
+      });
+      const running = flow.run();
+      await vi.runAllTimersAsync();
+      await running;
+      expect(onSave).toHaveBeenCalledTimes(1);
+      expect(flow.state.phase).toBe('done');
+      expect(flow.state.record?.name.value).toBe(lang === 'hi' ? 'कमला' : 'Kamla');
+      expect(flow.state.record?.ageYears).toBe(30);
+      expect(flow.state.record?.pregnancyMonth).toBe(5);
+      expect(flow.state.flags).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

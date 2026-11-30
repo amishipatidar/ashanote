@@ -226,11 +226,15 @@ export class VisitFlow {
       }
 
       // 4. Read back; accept yes, or a spoken correction. Up to 4 rounds.
+      let confirmed = false;
       for (let round = 0; round < 4; round++) {
         await this.say(`${summarize(rec, t)} ${t.sahiHai}`);
         const r = await this.listen('yesno');
         const yn = classifyYesNo(r.transcript);
-        if (yn.intent === 'yes') break;
+        if (yn.intent === 'yes') {
+          confirmed = true;
+          break;
+        }
 
         let correction = '';
         if (yn.intent === 'no') {
@@ -256,12 +260,14 @@ export class VisitFlow {
         }
       }
 
+      if (!confirmed) throw new Error(t.notConfirmed);
+
       // 5. Danger signs heard with low confidence are confirmed one by one.
       rec = await this.confirmUnsureDangerSigns(rec);
       await this.finish(rec);
     } catch (e) {
       if (e instanceof Cancelled) return;
-      this.set({ phase: 'error', error: String(e) });
+      this.set({ phase: 'error', expect: 'none', error: e instanceof Error ? e.message : String(e) });
     }
   }
 
@@ -273,6 +279,7 @@ export class VisitFlow {
     for (const s of symptoms) {
       await this.say(this.t.confirmSymptom(this.t.symptoms[s]));
       const yn = classifyYesNo((await this.listen('yesno')).transcript);
+      if (yn.intent === 'unknown') throw new Error(this.t.notConfirmed);
       if (yn.intent === 'no') out = { ...out, symptoms: out.symptoms.filter((x) => x !== s) };
       this.set({ record: out });
     }
