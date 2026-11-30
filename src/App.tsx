@@ -479,6 +479,7 @@ function FlowView({
               </button>
             </form>
           )}
+          {state.phase === 'error' && <BigButton className="w-full" onClick={onAgain}>{t.newVisit}</BigButton>}
           <button onClick={onClose} className="w-full py-2 text-center text-sm font-medium text-neutral-500 hover:text-neutral-800">
             {t.cancel}
           </button>

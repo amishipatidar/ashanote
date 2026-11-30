@@ -50,6 +50,7 @@ export interface Strings {
   // spoken prompts
   promptVisit: string;
   noiseRetry: string;
+  noVisitDetails: string;
   fallbackIntro: string;
   askCategory: string;
   askName: string;
@@ -60,6 +61,7 @@ export interface Strings {
   sayYesNo: string;
   confirmSymptom: (symptom: string) => string;
   referral: (reasons: string) => string;
+  notConfirmed: string;
   savedNoMatch: string;
   savedNoChecklist: string;
   // record card
@@ -121,6 +123,7 @@ const hi: Strings = {
   switchToDemo: 'डेमो मोड चालू करें',
   promptVisit: 'विज़िट के बारे में बोलिए।',
   noiseRetry: 'आवाज़ साफ़ नहीं आई, दोबारा बोलिए।',
+  noVisitDetails: 'आपकी बात सुनाई दी, लेकिन विज़िट का विवरण समझ नहीं आया। कृपया मरीज़ का नाम, उम्र या लक्षण बताएं।',
   fallbackIntro: 'कोई बात नहीं। नीचे से चुनिए।',
   askCategory: 'यह कौन हैं — गर्भवती महिला, नवजात, बच्चा या बुज़ुर्ग?',
   askName: 'उनका नाम क्या है?',
@@ -131,6 +134,7 @@ const hi: Strings = {
   sayYesNo: 'हाँ या नहीं बोलिए।',
   confirmSymptom: (s) => `क्या ${s} है? हाँ या नहीं बोलिए।`,
   referral: (r) => `यह केस स्वास्थ्य केंद्र भेजना चाहिए। कारण: ${r}।`,
+  notConfirmed: 'विज़िट सेव नहीं हुई क्योंकि विवरण की पुष्टि नहीं हो सकी। नई विज़िट शुरू करें या रद्द करें।',
   savedNoMatch: 'विज़िट सेव हो गई। चेकलिस्ट का कोई खतरे का लक्षण मेल नहीं खाया। शक हो तो ANM से बात करें।',
   savedNoChecklist: 'विज़िट सेव हो गई। इस श्रेणी के लिए ऐप में कोई सरकारी चेकलिस्ट नहीं है।',
   fName: 'नाम',
@@ -215,6 +219,7 @@ const en: Strings = {
   switchToDemo: 'Switch to Demo Mode',
   promptVisit: 'Tell me about the visit.',
   noiseRetry: "I couldn't hear clearly. Please say it again.",
+  noVisitDetails: 'I heard you, but couldn’t identify visit details. Please describe the patient’s name, age or symptoms.',
   fallbackIntro: 'No problem. Please choose below.',
   askCategory: 'Who is this — a pregnant woman, newborn, child or elder?',
   askName: 'What is their name?',
@@ -225,6 +230,7 @@ const en: Strings = {
   sayYesNo: 'Please say yes or no.',
   confirmSymptom: (s) => `Is there ${s}? Please say yes or no.`,
   referral: (r) => `This case should be referred to the health centre. Reason: ${r}.`,
+  notConfirmed: 'Visit not saved because the details were not confirmed. Start a new visit or cancel.',
   savedNoMatch: 'Visit saved. No checklist danger sign matched. If in doubt, talk to the ANM.',
   savedNoChecklist: 'Visit saved. The app has no government checklist for this category.',
   fName: 'Name',
@@ -295,6 +301,7 @@ const mr: Strings = {
   notice: 'हे ॲप निदान करत नाही आणि औषध सांगत नाही. ते फक्त तुमचे बोलणे व्यवस्थित करते आणि सरकारी यादीतील धोक्याची लक्षणे दाखवते.',
   promptVisit: 'भेटीबद्दल सांगा.',
   noiseRetry: 'आवाज स्पष्ट आला नाही, पुन्हा बोला.',
+  noVisitDetails: 'तुमचे बोलणे ऐकू आले, पण भेटीचा तपशील समजला नाही. कृपया रुग्णाचे नाव, वय किंवा लक्षणे सांगा.',
   fallbackIntro: 'काही हरकत नाही. खालून निवडा.',
   askCategory: 'हे कोण आहेत — गरोदर महिला, नवजात बाळ, मूल की वृद्ध?',
   askName: 'त्यांचे नाव काय आहे?',
@@ -305,6 +312,7 @@ const mr: Strings = {
   sayYesNo: 'हो किंवा नाही म्हणा.',
   confirmSymptom: (s) => `${s} आहे का? हो किंवा नाही म्हणा.`,
   referral: (r) => `हे प्रकरण आरोग्य केंद्रात पाठवावे. कारण: ${r}.`,
+  notConfirmed: 'तपशीलांची पुष्टी झाली नाही, त्यामुळे भेट सेव्ह झाली नाही. नवीन भेट सुरू करा किंवा रद्द करा.',
   savedNoMatch: 'भेट सेव्ह झाली. यादीतील कोणतेही धोक्याचे लक्षण जुळले नाही. शंका असल्यास ANM शी बोला.',
   savedNoChecklist: 'भेट सेव्ह झाली. या गटासाठी ॲपमध्ये सरकारी यादी नाही.',
   referTitle: 'आरोग्य केंद्रात पाठवा',
@@ -353,6 +361,7 @@ const ta: Strings = {
   notice: 'இந்த செயலி நோயறிதல் செய்யாது, மருந்து பரிந்துரைக்காது. நீங்கள் சொன்னதை ஒழுங்குபடுத்தி, அரசு பட்டியலில் உள்ள அபாய அறிகுறிகளைக் காட்டும்.',
   promptVisit: 'வருகையைப் பற்றி சொல்லுங்கள்.',
   noiseRetry: 'குரல் தெளிவாக இல்லை, மீண்டும் சொல்லுங்கள்.',
+  noVisitDetails: 'நீங்கள் பேசியது கேட்டது, ஆனால் வருகை விவரங்களை அறிய முடியவில்லை. நோயாளியின் பெயர், வயது அல்லது அறிகுறிகளைக் கூறுங்கள்.',
   fallbackIntro: 'பரவாயில்லை. கீழே தேர்வு செய்யுங்கள்.',
   askCategory: 'இவர் யார் — கர்ப்பிணி, பிறந்த குழந்தை, குழந்தை அல்லது முதியவர்?',
   askName: 'அவர் பெயர் என்ன?',
@@ -363,6 +372,7 @@ const ta: Strings = {
   sayYesNo: 'ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.',
   confirmSymptom: (s) => `${s} இருக்கிறதா? ஆம் அல்லது இல்லை சொல்லுங்கள்.`,
   referral: (r) => `இவரை சுகாதார நிலையத்திற்கு அனுப்ப வேண்டும். காரணம்: ${r}.`,
+  notConfirmed: 'விவரங்கள் உறுதிப்படுத்தப்படாததால் வருகை சேமிக்கப்படவில்லை. புதிய வருகையைத் தொடங்கவும் அல்லது ரத்து செய்யவும்.',
   savedNoMatch: 'வருகை சேமிக்கப்பட்டது. பட்டியலில் உள்ள அபாய அறிகுறி எதுவும் பொருந்தவில்லை. சந்தேகம் இருந்தால் ANM-இடம் பேசுங்கள்.',
   savedNoChecklist: 'வருகை சேமிக்கப்பட்டது. இந்த வகைக்கு அரசு பட்டியல் இல்லை.',
   referTitle: 'சுகாதார நிலையத்திற்கு அனுப்பவும்',
