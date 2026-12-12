@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { initialFlowState, VisitFlow, type FlowState } from './dialog/flow';
 import { LANGS, langMeta, STRINGS } from './i18n/strings';
 import type { Category, Lang } from './nlu/types';
+import { enrichWithGemini } from './nlu/llmFallback';
 import { DEMO_SCENARIOS, DemoRecognizer, demoScenarioForLang } from './speech/demo';
 import { useMicLevel } from './speech/micLevel';
 import { BrowserSynth } from './speech/synth';
@@ -18,6 +19,7 @@ interface Settings {
   demo: boolean;
   scenarioId: string;
   theme: 'light' | 'dark' | 'system';
+  geminiKey?: string;
 }
 
 const SETTINGS_KEY = 'ashanote:settings:v1';
@@ -87,6 +89,9 @@ export default function App() {
         onChange: setFlowState,
         onSave: (record, flags) =>
           setVisits((v) => [{ id: newId(), createdAt: new Date().toISOString(), record, flags, lang: settings.lang, demo: settings.demo }, ...v]),
+        enrichRecord: settings.geminiKey?.trim()
+          ? (transcript, base) => enrichWithGemini(transcript, base, settings.geminiKey ?? '')
+          : undefined,
       });
       flowRef.current = flow;
       setFlowState({ ...initialFlowState });
@@ -367,6 +372,19 @@ export default function App() {
                 </div>
               </section>
             )}
+            <section>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">AI extraction fallback (optional)</h3>
+              <input
+                type="password"
+                value={settings.geminiKey ?? ''}
+                onChange={(e) => setSettings((s) => ({ ...s, geminiKey: e.target.value }))}
+                placeholder="Optional Gemini API key (off by default)"
+                className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"
+              />
+              <p className="mt-1.5 text-[11px] leading-snug text-neutral-500">
+                Off by default. Stored only in this browser. When a key is set, transcripts with missing fields are sent to Google Gemini to assist extraction; MoHFW danger-sign rules always run locally.
+              </p>
+            </section>
             <section>
               <BigButton
                 tone="secondary"

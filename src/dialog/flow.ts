@@ -68,6 +68,7 @@ export interface FlowDeps {
   lang: Lang;
   onChange: (s: FlowState) => void;
   onSave: (record: VisitRecord, flags: DangerFlag[]) => void;
+  enrichRecord?: (transcript: string, base: VisitRecord) => Promise<VisitRecord>;
 }
 
 class Cancelled extends Error {}
@@ -185,7 +186,10 @@ export class VisitFlow {
         const tooUnsure = r.confidence >= 0 && r.confidence < VERY_LOW_CONFIDENCE;
         if (r.status === 'ok' && r.transcript.trim() && !tooUnsure) {
           this.set({ phase: 'thinking' });
-          const candidate = extract(r.transcript, r.confidence >= 0 ? r.confidence : 1);
+          let candidate = extract(r.transcript, r.confidence >= 0 ? r.confidence : 1);
+          if (this.deps.enrichRecord && (!candidate.category.value || !candidate.symptoms.length || !candidate.name.value)) {
+            candidate = await this.deps.enrichRecord(r.transcript, candidate);
+          }
           if (isMeaningful(candidate)) rec = candidate;
           else heardWithoutDetails = true;
         }
