@@ -12,6 +12,8 @@ export interface SavedVisit {
   demo: boolean;
   /** Seeded sample data, not a real visit. */
   sample?: boolean;
+  /** Local-only referral status toggled by the worker. */
+  referralStatus?: 'pending' | 'referred';
 }
 
 const KEY = 'ashanote:visits:v1';

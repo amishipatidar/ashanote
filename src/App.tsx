@@ -8,6 +8,7 @@ import { BrowserSynth } from './speech/synth';
 import { isBraveBrowser, isLiveSpeechSupported, WebSpeechRecognizer } from './speech/webSpeech';
 import { downloadText, visitsToCsv, visitsToRchJson } from './store/export';
 import { clearVisits, loadVisits, newId, persistVisits, sortVisits, type SavedVisit } from './store/visits';
+import { hasChecklist, SOURCES } from './safety/dangerRules';
 import { BigButton, DangerBanner, DemoBanner, IconSettings, MicButton, ModeBadge, Notice, Sheet, SourcesList, VisitCard } from './components/ui';
 import { TapFallback } from './components/TapFallback';
 import { LanguageSelect } from './components/LanguageSelect';
@@ -40,6 +41,8 @@ export default function App() {
   const [visits, setVisits] = useState<SavedVisit[]>(loadVisits);
   const [flowState, setFlowState] = useState<FlowState | null>(null);
   const [sheet, setSheet] = useState<'settings' | 'sources' | null>(null);
+  const [selectedVisitId, setSelectedVisitId] = useState<string | null>(null);
+  const [visitFilter, setVisitFilter] = useState<'all' | 'flagged'>('all');
   const [customText, setCustomText] = useState('');
   const [brave, setBrave] = useState(false);
   const [page, setPage] = useState<'home' | 'visits'>('home');
@@ -99,6 +102,15 @@ export default function App() {
   }, []);
 
   const sorted = useMemo(() => sortVisits(visits), [visits]);
+  const flaggedCount = useMemo(() => sorted.filter((v) => v.flags.length > 0).length, [sorted]);
+  const visibleVisits = useMemo(
+    () => (visitFilter === 'flagged' ? sorted.filter((v) => v.flags.length > 0) : sorted),
+    [sorted, visitFilter],
+  );
+  const selectedVisit = useMemo(
+    () => visits.find((v) => v.id === selectedVisitId) ?? null,
+    [visits, selectedVisitId],
+  );
   const meta = langMeta(settings.lang);
 
   return (
@@ -216,10 +228,25 @@ export default function App() {
               </form>
             )}
             <section className="visit-section">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <div className="flex items-baseline gap-2">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{page === 'visits' ? 'All visits' : 'Recent visits'}</h2>
-                  <span className="text-xs tabular-nums text-neutral-400">{sorted.length}</span>
+                  {sorted.length > 0 && (
+                    <div className="flex items-center gap-1 rounded-lg border border-neutral-200 bg-white p-0.5 text-[11px]">
+                      <button
+                        onClick={() => setVisitFilter('all')}
+                        className={`rounded-md px-2 py-0.5 font-medium transition ${visitFilter === 'all' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}`}
+                      >
+                        All ({sorted.length})
+                      </button>
+                      <button
+                        onClick={() => setVisitFilter('flagged')}
+                        className={`rounded-md px-2 py-0.5 font-medium transition ${visitFilter === 'flagged' ? 'bg-red-700 text-white' : 'text-neutral-600 hover:text-neutral-900'}`}
+                      >
+                        Flagged ({flaggedCount})
+                      </button>
+                    </div>
+                  )}
                 </div>
                 {sorted.length > 0 && (
                   <div className="flex items-center gap-1.5">
@@ -238,12 +265,27 @@ export default function App() {
                   </div>
                 )}
               </div>
-              {sorted.length === 0 && <div className="empty-visits"><span aria-hidden="true">▤</span><h3>A fresh page for your day.</h3><p>{t.noVisits}</p><button className="text-button" onClick={() => startVisit()}>{t.newVisit} →</button></div>}
+              {visibleVisits.length === 0 && <div className="empty-visits"><span aria-hidden="true">▤</span><h3>A fresh page for your day.</h3><p>{t.noVisits}</p><button className="text-button" onClick={() => startVisit()}>{t.newVisit} →</button></div>}
               <div className="visit-grid">
-                {sorted.map((v) => (
-                  <div key={v.id} className="relative">
+                {visibleVisits.map((v) => (
+                  <div
+                    key={v.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedVisitId(v.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedVisitId(v.id);
+                      }
+                    }}
+                    className="relative cursor-pointer transition hover:opacity-95"
+                  >
                     <VisitCard rec={v.record} flags={v.flags} t={t} compact />
                     <div className="mt-1 flex items-center justify-end gap-1.5 px-1 text-[11px] text-neutral-400">
+                      {v.referralStatus === 'referred' && (
+                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800">Referred</span>
+                      )}
                       {v.sample && <span className="rounded bg-neutral-200/70 px-1.5 py-0.5 font-medium text-neutral-600">{t.sample}</span>}
                       {v.demo && !v.sample && <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800">{t.demo}</span>}
                       <span className="tabular-nums">
@@ -347,6 +389,77 @@ export default function App() {
       {sheet === 'sources' && (
         <Sheet title={t.sourcesLink} onClose={() => setSheet(null)} closeLabel={t.close}>
           <SourcesList />
+        </Sheet>
+      )}
+      {selectedVisit && (
+        <Sheet title="Local referral status" onClose={() => setSelectedVisitId(null)} closeLabel={t.close}>
+          <div className="space-y-4">
+            <VisitCard rec={selectedVisit.record} flags={selectedVisit.flags} t={t} />
+            <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-700 space-y-1.5">
+              <div className="flex justify-between">
+                <span className="font-semibold text-neutral-500 uppercase tracking-wider">Capture mode</span>
+                <span className="font-medium text-neutral-900">
+                  {selectedVisit.sample ? 'Sample' : selectedVisit.demo ? 'Demo mode' : 'Live voice'}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="font-semibold text-neutral-500 uppercase tracking-wider">Recorded</span>
+                <span className="tabular-nums text-neutral-700">
+                  {new Date(selectedVisit.createdAt).toLocaleString()}
+                </span>
+              </div>
+            </div>
+            <section>
+              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-neutral-500">Spoken transcript</h3>
+              <p className="rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-800">
+                “{selectedVisit.record.transcript || '(tap input)'}”
+              </p>
+            </section>
+            <section>
+              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-neutral-500">MoHFW rule trace</h3>
+              {selectedVisit.flags.length > 0 ? (
+                <ul className="space-y-1.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                  {selectedVisit.flags.map((f) => (
+                    <li key={f.ruleId} className="flex justify-between gap-2">
+                      <span className="font-medium">{f.sign}</span>
+                      <span className="shrink-0 text-red-700">{SOURCES[f.source].short}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-600">
+                  {hasChecklist(selectedVisit.record.category.value)
+                    ? 'No danger sign matched in the official checklist.'
+                    : 'No government ASHA checklist applied for this category.'}
+                </p>
+              )}
+            </section>
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <BigButton
+                tone={selectedVisit.referralStatus === 'referred' ? 'secondary' : 'primary'}
+                onClick={() =>
+                  setVisits((prev) =>
+                    prev.map((item) =>
+                      item.id === selectedVisit.id
+                        ? { ...item, referralStatus: item.referralStatus === 'referred' ? 'pending' : 'referred' }
+                        : item,
+                    ),
+                  )
+                }
+              >
+                {selectedVisit.referralStatus === 'referred' ? 'Mark pending' : 'Mark referred'}
+              </BigButton>
+              <BigButton
+                tone="secondary"
+                onClick={() => {
+                  setVisits((prev) => prev.filter((item) => item.id !== selectedVisit.id));
+                  setSelectedVisitId(null);
+                }}
+              >
+                Delete visit
+              </BigButton>
+            </div>
+          </div>
         </Sheet>
       )}
     </div>
