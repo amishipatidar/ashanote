@@ -212,5 +212,112 @@
     "kind": "elder · no checklist",
     "text": "Ramesh dada ko subah se sine mein dard hai",
     "expect": { "name": "Ramesh", "category": "elder", "symptoms": ["chest_pain"], "danger": false }
+  },
+  {
+    "id": "S31",
+    "lang": "English (off-script)",
+    "kind": "off-script · danger · pregnancy",
+    "text": "My neighbor Sita is in her 8th month of pregnancy and her legs are swollen",
+    "expect": { "name": "Sita", "category": "pregnant", "pregnancyMonth": 8, "symptoms": ["swelling"], "danger": true }
+  },
+  {
+    "id": "S32",
+    "lang": "English (off-script)",
+    "kind": "off-script · elder · chest pain",
+    "text": "Visited a 65 year old man with chest pain and short of breath since 3 days",
+    "expect": { "category": "elder", "ageYears": 65, "durationDays": 3, "symptoms": ["chest_pain", "breathing_difficulty"], "danger": false }
+  },
+  {
+    "id": "S33",
+    "lang": "English (off-script)",
+    "kind": "off-script · danger · newborn",
+    "text": "Priya has a 4-day-old baby who is not eating and feels very cold",
+    "expect": { "name": "Priya", "category": "newborn", "infantAgeDays": 4, "symptoms": ["not_feeding", "body_cold"], "danger": true }
+  },
+  {
+    "id": "S34",
+    "lang": "English (off-script)",
+    "kind": "off-script · danger · child",
+    "text": "Arjun is a 2 year old boy throwing up everything and can't breathe",
+    "expect": { "name": "Arjun", "category": "child", "ageYears": 2, "symptoms": ["vomiting_severe", "breathing_difficulty"], "danger": true }
+  },
+  {
+    "id": "S35",
+    "lang": "English (off-script)",
+    "kind": "off-script · danger · pregnancy",
+    "text": "Kavita is 7 months pregnant and her head is hurting badly",
+    "expect": { "name": "Kavita", "category": "pregnant", "pregnancyMonth": 7, "symptoms": ["headache"], "danger": true }
+  },
+  {
+    "id": "S36",
+    "lang": "English (off-script)",
+    "kind": "off-script · danger · pregnancy",
+    "text": "Radha is 6 months along and having spotting since yesterday",
+    "expect": { "name": "Radha", "category": "pregnant", "pregnancyMonth": 6, "durationDays": 1, "symptoms": ["bleeding"], "danger": true }
+  },
+  {
+    "id": "S37",
+    "lang": "English (off-script)",
+    "kind": "off-script · newborn · weeks",
+    "text": "A 3 week old baby is lethargic and not able to drink milk",
+    "expect": { "category": "newborn", "infantAgeDays": 21, "symptoms": ["lethargic", "not_feeding"], "danger": true }
+  },
+  {
+    "id": "S38",
+    "lang": "Hinglish (off-script)",
+    "kind": "off-script · danger · pregnancy",
+    "text": "Savitri ko 8va mahina hai, sar dukh raha hai aur aankhon ke aage dhundhla dikh raha hai",
+    "expect": { "name": "Savitri", "category": "pregnant", "pregnancyMonth": 8, "symptoms": ["headache", "blurred_vision"], "danger": true }
+  },
+  {
+    "id": "S39",
+    "lang": "Hinglish (off-script)",
+    "kind": "off-script · danger · child",
+    "text": "Rohan 3 saal ka hai, saans lene mein dikkat aur tez bukhar hai",
+    "expect": { "name": "Rohan", "category": "child", "ageYears": 3, "symptoms": ["breathing_difficulty", "high_fever"], "danger": true }
+  },
+  {
+    "id": "S40",
+    "lang": "Hinglish (off-script)",
+    "kind": "off-script · danger · pregnancy",
+    "text": "Neha ko 9va mahina hai, subah se lower abdominal pain aur pani leak ho raha hai",
+    "expect": { "name": "Neha", "category": "pregnant", "pregnancyMonth": 9, "symptoms": ["abdominal_pain", "water_leaking"], "danger": true }
+  },
+  {
+    "id": "S41",
+    "lang": "English (off-script)",
+    "kind": "off-script · no danger · pregnancy",
+    "text": "Anjali is 5 months pregnant with mild cough and weakness, no fever",
+    "expect": { "name": "Anjali", "category": "pregnant", "pregnancyMonth": 5, "symptoms": ["cough", "weakness"], "symptomsAbsent": ["fever"], "danger": false }
+  },
+  {
+    "id": "S42",
+    "lang": "English (off-script)",
+    "kind": "off-script · correction · name",
+    "base": "7 months pregnant, swelling in feet",
+    "text": "actually her name is Meera",
+    "expect": { "name": "Meera", "category": "pregnant", "pregnancyMonth": 7, "symptoms": ["swelling"], "danger": true }
+  },
+  {
+    "id": "S43",
+    "lang": "English (off-script)",
+    "kind": "off-script · correction · symptom",
+    "base": "Kamla is 5 months pregnant, mild fever",
+    "text": "no she also has headache",
+    "expect": { "category": "pregnant", "pregnancyMonth": 5, "symptoms": ["fever", "headache"], "danger": true }
+  },
+  {
+    "id": "S44",
+    "lang": "English (off-script)",
+    "kind": "off-script · noise",
+    "text": "hello testing one two three",
+    "expect": { "meaningful": false }
+  },
+  {
+    "id": "S45",
+    "lang": "English (off-script)",
+    "kind": "off-script · danger · newborn",
+    "text": "Laxmi's newborn has pus from the umbilical cord and high fever",
+    "expect": { "category": "newborn", "symptoms": ["umbilical_or_eye_pus", "high_fever"], "danger": true }
   }
 ]

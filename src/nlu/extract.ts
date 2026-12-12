@@ -111,8 +111,15 @@ export function extractNumbers(text: string, hasChildWord: boolean, hasPregWord:
     else if (hasChildWord && out.infantAgeDays === null && !isSince) out.infantAgeDays = n;
     else if (out.durationDays === null) out.durationDays = n;
   }
-  const wk = text.match(new RegExp(`(\\d{1,2})\\s*${WEEK}`));
-  if (wk && out.durationDays === null) out.durationDays = Number(wk[1]) * 7;
+  const wk = text.match(new RegExp(`(\\d{1,2})\\s*${WEEK}(\\s+\\S+)?`));
+  if (wk) {
+    const next = (wk[2] ?? '').trim();
+    if (new RegExp(`^${POSS}$`).test(next) && hasChildWord && out.infantAgeDays === null) {
+      out.infantAgeDays = Number(wk[1]) * 7;
+    } else if (out.durationDays === null) {
+      out.durationDays = Number(wk[1]) * 7;
+    }
+  }
   if (out.durationDays === null && /(?:^|\s)(kal se|कल से|कालपासून|since yesterday|நேற்று முதல்)/.test(text)) out.durationDays = 1;
   if (out.durationDays === null && /(?:^|\s)(parso se|परसों से)/.test(text)) out.durationDays = 2;
   return out;

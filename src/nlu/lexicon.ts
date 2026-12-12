@@ -87,9 +87,9 @@ export const SYMPTOMS: SymptomDef[] = [
   {
     id: 'headache',
     patterns: [
-      R('(sar|sir|sr) (m\\w* )?dard', 'dok\\w* dukh\\w*', 'thalai ?vali'),
-      E('headache', 'head ?ache', 'head pain'),
-      D('(सिर|सर)\\s*(में\\s*)?दर्द', 'डोक[ेंं]\\s*दुख', 'डोकेदुखी', 'தலை\\s*வலி', 'தலைவலி'),
+      R('(sar|sir|sr) (m\\w* )?(dard|dukh\\w*)', 'dok\\w* dukh\\w*', 'thalai ?vali'),
+      E('headache', 'head ?ache', 'head pain', 'head (is )?hurt\\w*', 'pain in (the )?head'),
+      D('(सिर|सर)\\s*(में\\s*)?(दर्द|दुख)', 'डोक[ेंं]\\s*दुख', 'डोकेदुखी', 'தலை\\s*வலி', 'தலைவலி'),
     ],
   },
   {
@@ -151,7 +151,7 @@ export const SYMPTOMS: SymptomDef[] = [
     id: 'body_cold',
     patterns: [
       R('thanda', 'thandi', 'thande', 'gar pad\\w*'),
-      E('cold to touch', 'body (is )?cold', 'very cold', 'hypotherm\\w*', 'feels cold'),
+      E('cold to touch', '(body|baby|feet|hands) (is |are )?(very )?cold', '(feeling|feels) (very )?cold', 'hypotherm\\w*'),
       D('ठंडा', 'ठंडी', 'ठंडे', 'गार\\s*पड', 'थंड\\s*पड', 'குளிர்ந்து', 'சில்லிட்டு'),
     ],
   },
@@ -167,7 +167,9 @@ export const SYMPTOMS: SymptomDef[] = [
       ),
       E(
         'breath\\w*.{0,20}(difficult\\w*|problem|fast|hard|trouble|short)',
-        '(difficult\\w*|trouble|problem|short\\w*) (in |of )?breath\\w*',
+        '(difficult\\w*|trouble|problem|short\\w*|hard) (in |of |to )?breath\\w*',
+        "(can't|can t|cannot|unable to|struggl\\w* to) breath\\w*",
+        'short of breath',
         'fast breathing',
         'chest indrawing',
         'breathless\\w*',
@@ -193,7 +195,7 @@ export const SYMPTOMS: SymptomDef[] = [
         '(nahi|nhi)\\s+(pi|chus|feed|kha)\\w*',
       ),
       E(
-        '(not|unable to|refus\\w*|stopped|poorly|not able to) (feed\\w*|drink\\w*|breast ?feed\\w*|suck\\w*)',
+        '(not|unable to|refus\\w*|stopped|not able to|isnt|isn t) (feed\\w*|drink\\w*|breast ?feed\\w*|suck\\w*|eat\\w*)',
         '(feed\\w*|drink\\w*|suck\\w*) poorly',
       ),
       D(
@@ -212,7 +214,7 @@ export const SYMPTOMS: SymptomDef[] = [
         '(sab|sabkuch|har ?chiz|kuch ?bhi|bar ?bar|bahut|jyada|lagatar|khup|satat)\\s+(\\w+\\s+){0,2}(ult\\w*|ulat\\w*|vomit\\w*)',
         '(ult\\w*|vomit\\w*)\\s+(\\w+\\s+){0,2}(bar ?bar|bahut|ruk ?nahi|band ?nahi|lagatar)',
       ),
-      E('vomit\\w* everything', '(repeated|continuous|severe|excessive)\\w* vomit\\w*'),
+      E('(vomit\\w*|throw\\w* up) (everything|non ?stop|continuously)', '(repeated|continuous|severe|excessive)\\w* vomit\\w*', "can't keep anything down"),
       D(
         '(सब|बार\\s*बार|बहुत|ज्यादा|लगातार|सारख्या|खूप|सतत)(\\s+\\S+){0,2}\\s*(उल्टी|उलटी|उलट्या)',
         '(उल्टी|उलटी|उलट्या)(\\s+\\S+){0,2}\\s*(बार\\s*बार|बहुत|रुक\\s*नहीं|बंद\\s*नहीं|थांबत\\s*नाही)',
@@ -254,8 +256,8 @@ export const SYMPTOMS: SymptomDef[] = [
   {
     id: 'abdominal_pain',
     patterns: [
-      R('(pet|pait|pot|stomach|tummy)\\s+(m\\w*\\s+)?(\\w+\\s+)?(dard|dukh\\w*|pain|ache)'),
-      E('abdominal pain', 'abdomen pain', 'stomach ?ache', 'belly pain'),
+      R('(pet|pait|pot|stomach|tummy)\\s+(m\\w*\\s+)?(\\w+\\s+)?(dard|dukh\\w*|pain|ache|hurts?)'),
+      E('(lower )?abdominal pain', 'abdomen pain', 'stomach ?ache', 'belly pain', 'pain in (the )?(stomach|abdomen|belly)'),
       D('पेट\\s*(में)?(\\s+\\S+)?\\s*दर्द', 'पोट(ात)?(\\s+\\S+)?\\s*दुख', 'வயிற்று\\s*வலி', 'வயிறு\\s*வலி', 'வயிற்றுவலி'),
     ],
   },
@@ -360,7 +362,7 @@ export const WEEK = '(?:hafte|hafta|hafton|weeks?|हफ्ते|हफ्त�
 export const POSS = '(?:ka|ki|ke|का|की|के|चा|ची|चे|old)';
 export const SINCE = '(?:se|से|pasun|पासून|from|since|ஆக|aaga)';
 
-export const NEGATION = /^(?:\s+\S+)?\s+(?:nahi|nahin|nai|not|no|नहीं|नही|नाही|இல்லை|illa|illai)(?![a-z])/;
+export const NEGATION = /^(?:\s+(?!and\b|aur\b|or\b|ya\b|but\b|par\b|lekin\b)\S+)?\s+(?:nahi|nahin|nhi|nai|नहीं|नही|नाही|இல்லை|illa|illai)(?![a-z])/;
 export const NEGATION_BEFORE = /(?:^|\s)(?:no|not|koi|bina|without|कोई|बिना)\s+$/;
 
 export const YES_WORDS = new Set([
@@ -382,7 +384,7 @@ export const NAME_STOP = new Set([
   'hai', 'hain', 'tha', 'thi', 'the', 'ko', 'ki', 'ka', 'ke', 'se', 'aur', 'ya', 'bhi', 'to', 'toh', 'jo', 'wo', 'woh', 'vo', 'ye', 'yeh', 'is', 'us', 'naam', 'name', 'umar', 'umr', 'age',
   'visit', 'kiya', 'gayi', 'gai', 'gaya', 'subah', 'shaam', 'raat', 'phir', 'dobara', 'kya', 'kaun', 'kab', 'kaise', 'bahut', 'thoda', 'halka', 'tez', 'tej',
   // English
-  'a', 'an', 'she', 'he', 'her', 'his', 'today', 'yesterday', 'visited', 'patient', 'baby', 'child', 'woman', 'lady', 'mother', 'old', 'months', 'month', 'pregnant', 'has', 'with', 'and', 'of', 'in', 'i', 'we', 'my',
+  'a', 'an', 'she', 'he', 'her', 'his', 'today', 'yesterday', 'visited', 'patient', 'baby', 'child', 'woman', 'lady', 'mother', 'man', 'old', 'months', 'month', 'pregnant', 'has', 'with', 'and', 'of', 'in', 'i', 'we', 'my', 'neighbor', 'neighbour', 'friend', 'sister', 'brother', 'having', 'feels', 'feeling', 'from', 'since', 'for', 'the', 'this', 'that', 'is', 'are', 'was', 'were', 'not', 'no', 'yes', 'please', 'actually', 'change', 'her', 'his',
   // Devanagari
   'आज', 'कल', 'अभी', 'उसको', 'उनको', 'इसको', 'मुझे', 'मैंने', 'मैं', 'में', 'हम', 'मेरा', 'मेरी', 'उसका', 'उसकी', 'उनका', 'उनकी', 'उनके', 'घर', 'महिला', 'औरत', 'दीदी', 'भाभी', 'मरीज',
   'दिन', 'महीना', 'महीने', 'साल', 'दर्द', 'पैर', 'सिर', 'सर', 'पेट', 'सांस', 'दूध', 'है', 'हैं', 'था', 'थी', 'थे', 'को', 'की', 'का', 'के', 'से', 'और', 'या', 'भी', 'तो', 'वो', 'वह', 'यह', 'ये', 'नाम', 'उम्र',

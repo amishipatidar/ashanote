@@ -120,7 +120,7 @@ addIndic(8, 'எட்டு', 'எட்டாவது');
 addIndic(9, 'ஒன்பது', 'ஒன்பதாவது');
 addIndic(10, 'பத்து');
 
-const ORDINAL_SUFFIX = /^(\d{1,3})(st|nd|rd|th|वां|वा|वीं|वी|वें|वे|ला|री|था|ठा|ாவது)$/;
+const ORDINAL_SUFFIX = /^(\d{1,3})(st|nd|rd|th|va|wa|van|wan|vi|wi|ve|we|वां|वा|वीं|वी|वें|वे|ला|री|था|ठा|ாவது)$/;
 
 /** Split into tokens, replacing punctuation with spaces. Keeps original casing. */
 export function rawTokens(input: string): string[] {
