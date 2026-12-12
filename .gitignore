@@ -4,6 +4,7 @@ coverage/
 *.log
 *.tsbuildinfo
 .DS_Store
+scripts/audio/
 .vercel/
 
 # Secrets: never commit real env files
