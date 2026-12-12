@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "eval": "tsx eval/run.ts",
+    "eval:independent": "tsx eval/run.ts --independent",
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
