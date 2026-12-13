@@ -122,27 +122,27 @@ export default function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="#" onClick={(e) => { e.preventDefault(); closeFlow(); setPage('home'); }}>
-          <span className="brand-mark" aria-hidden="true">✳</span><span>AshaNote<span className="brand-caption">A little less paperwork.</span></span>
+          <span className="brand-mark" aria-hidden="true">✳</span><span>AshaNote<span className="brand-caption">{t.brandCaption}</span></span>
         </a>
-        <div className="sidebar-label">YOUR WORKSPACE</div>
+        <div className="sidebar-label">{t.workspaceLabel}</div>
         <nav aria-label="Main navigation">
           <button className={`nav-item ${page === 'home' && !sheet ? 'selected' : ''}`} onClick={() => { closeFlow(); setPage('home'); }}><span aria-hidden="true">⌂</span>{t.home}</button>
-          <button className={`nav-item ${page === 'visits' && !sheet ? 'selected' : ''}`} onClick={() => { closeFlow(); setPage('visits'); }}><span aria-hidden="true">▤</span>Visit history <small>{visits.length}</small></button>
+          <button className={`nav-item ${page === 'visits' && !sheet ? 'selected' : ''}`} onClick={() => { closeFlow(); setPage('visits'); }}><span aria-hidden="true">▤</span>{t.visitHistory} <small>{visits.length}</small></button>
           <button className="nav-item" onClick={() => setSheet('sources')}><span aria-hidden="true">♡</span>{t.sourcesLink}</button>
         </nav>
         <div className="sidebar-bottom">
-          <div className="care-note"><span aria-hidden="true">✧</span><strong>More time for care.</strong><p>Let your voice take care of the notes.</p></div>
+          <div className="care-note"><span aria-hidden="true">✧</span><strong>{t.careTitle}</strong><p>{t.careSub}</p></div>
           <button className="nav-item" onClick={() => setSheet('settings')}><IconSettings />{t.settings}</button>
           <div className="theme-control" role="group" aria-label="Appearance">
             {(['light', 'dark', 'system'] as const).map((theme) => <button key={theme} aria-label={`${theme} theme`} aria-pressed={settings.theme === theme} onClick={() => setSettings((s) => ({ ...s, theme }))}>{theme === 'light' ? '☼' : theme === 'dark' ? '☾' : '◐'} <span>{theme}</span></button>)}
           </div>
-          <div className="local-label"><span /> Visits saved on this device</div>
+          <div className="local-label"><span /> {t.savedOnDevice}</div>
         </div>
       </aside>
       <div className="workspace">
       <header className="topbar">
         <div>
-          <div className="topbar-title">{flowState ? t.newVisit : page === 'visits' ? 'Visit history' : 'Your workspace'}</div>
+          <div className="topbar-title">{flowState ? t.newVisit : page === 'visits' ? t.visitHistory : t.workspaceLabel}</div>
           <div className="text-xs text-neutral-500">{t.tagline}</div>
         </div>
         <div className="flex items-center gap-2">
@@ -174,8 +174,8 @@ export default function App() {
       <main className="main-content">
         <div className="page-intro">
           <div><p className="eyebrow">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-          <h1>{flowState ? 'One visit. One conversation.' : page === 'visits' ? 'Every visit, remembered.' : <>Your voice.<br className="mobile-break" /> A little more care.</>}</h1>
-          <p>{flowState ? 'Speak naturally. Review every detail before saving.' : 'Less time writing. More time with the people who need you.'}</p></div>
+          <h1>{flowState ? t.heroTitleFlow : page === 'visits' ? t.heroTitleVisits : t.heroTitleHome}</h1>
+          <p>{flowState ? t.heroSubFlow : t.heroSubHome}</p></div>
           <span className="intro-flower" aria-hidden="true">✳</span>
         </div>
         {flowState ? (
@@ -200,11 +200,11 @@ export default function App() {
             )}
             {page === 'home' && <>
             <section className="voice-hero">
-              <div className="voice-copy"><span className="eyebrow">MADE FOR YOUR EVERYDAY</span><h2>Speak the visit.<br /><em>Keep the connection.</em></h2><p>Names, symptoms, little details.<br />Just say it — we’ll help you record it.</p>
-              <div className="hero-language">{meta.label} <span>·</span> {settings.demo ? 'Demo session' : 'Voice recording'}</div></div>
-              <div className="voice-action"><div className="wave-decoration" aria-hidden="true">{[12,23,38,19,49,63,37,20,45,58,31,17,35,21,10].map((h,i) => <i key={i} style={{height:h}} />)}</div><MicButton onClick={() => startVisit()} label={t.newVisit} /><p>{settings.demo ? 'Try a guided demo' : t.tapToSpeak}</p></div>
+              <div className="voice-copy"><span className="eyebrow">{t.heroEyebrow}</span><h2>{t.heroHeading1}<br /><em>{t.heroHeading2}</em></h2><p>{t.heroBody}</p>
+              <div className="hero-language">{meta.label} <span>·</span> {settings.demo ? t.demoSession : t.voiceRecording}</div></div>
+              <div className="voice-action"><div className="wave-decoration" aria-hidden="true">{[12,23,38,19,49,63,37,20,45,58,31,17,35,21,10].map((h,i) => <i key={i} style={{height:h}} />)}</div><MicButton onClick={() => startVisit()} label={t.newVisit} /><p>{settings.demo ? t.demoSession : t.tapToSpeak}</p></div>
             </section>
-            <div className="steps-strip"><span><b>01</b> Speak naturally</span><span><b>02</b> Review together</span><span><b>03</b> Save your visit</span></div>
+            <div className="steps-strip"><span><b>01</b> {t.step1}</span><span><b>02</b> {t.step2}</span><span><b>03</b> {t.step3}</span></div>
             </>}
             {settings.demo && (
               <form
@@ -235,20 +235,20 @@ export default function App() {
             <section className="visit-section">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{page === 'visits' ? 'All visits' : 'Recent visits'}</h2>
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{page === 'visits' ? t.allVisits : t.recentVisits}</h2>
                   {sorted.length > 0 && (
                     <div className="flex items-center gap-1 rounded-lg border border-neutral-200 bg-white p-0.5 text-[11px]">
                       <button
                         onClick={() => setVisitFilter('all')}
                         className={`rounded-md px-2 py-0.5 font-medium transition ${visitFilter === 'all' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}`}
                       >
-                        All ({sorted.length})
+                        {t.allFilter} ({sorted.length})
                       </button>
                       <button
                         onClick={() => setVisitFilter('flagged')}
                         className={`rounded-md px-2 py-0.5 font-medium transition ${visitFilter === 'flagged' ? 'bg-red-700 text-white' : 'text-neutral-600 hover:text-neutral-900'}`}
                       >
-                        Flagged ({flaggedCount})
+                        {t.flaggedFilter} ({flaggedCount})
                       </button>
                     </div>
                   )}
@@ -289,7 +289,7 @@ export default function App() {
                     <VisitCard rec={v.record} flags={v.flags} t={t} compact />
                     <div className="mt-1 flex items-center justify-end gap-1.5 px-1 text-[11px] text-neutral-400">
                       {v.referralStatus === 'referred' && (
-                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800">Referred</span>
+                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800">{t.referredLabel}</span>
                       )}
                       {v.sample && <span className="rounded bg-neutral-200/70 px-1.5 py-0.5 font-medium text-neutral-600">{t.sample}</span>}
                       {v.demo && !v.sample && <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800">{t.demo}</span>}
@@ -305,7 +305,7 @@ export default function App() {
         )}
         <Notice t={t} onSources={() => setSheet('sources')} />
       </main>
-      <footer className="app-footer"><span>AshaNote <span aria-hidden="true">✳</span></span><span>Thoughtfully made for frontline care.</span></footer>
+      <footer className="app-footer"><span>AshaNote <span aria-hidden="true">✳</span></span><span>{t.footerNote}</span></footer>
       </div>
 
       {sheet === 'settings' && (

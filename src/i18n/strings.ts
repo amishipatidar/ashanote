@@ -87,6 +87,33 @@ export interface Strings {
   speakName: string;
   categories: Record<Category, string>;
   symptoms: Record<SymptomId, string>;
+  // workspace / shell
+  workspaceLabel: string;
+  visitHistory: string;
+  recentVisits: string;
+  allVisits: string;
+  allFilter: string;
+  flaggedFilter: string;
+  brandCaption: string;
+  savedOnDevice: string;
+  careTitle: string;
+  careSub: string;
+  heroTitleHome: string;
+  heroTitleVisits: string;
+  heroTitleFlow: string;
+  heroSubHome: string;
+  heroSubFlow: string;
+  heroEyebrow: string;
+  heroHeading1: string;
+  heroHeading2: string;
+  heroBody: string;
+  step1: string;
+  step2: string;
+  step3: string;
+  voiceRecording: string;
+  demoSession: string;
+  footerNote: string;
+  referredLabel: string;
 }
 
 const hi: Strings = {
@@ -183,6 +210,32 @@ const hi: Strings = {
     chest_pain: 'सीने में दर्द',
     weakness: 'कमज़ोरी',
   },
+  workspaceLabel: 'आपका कार्यक्षेत्र',
+  visitHistory: 'विज़िट इतिहास',
+  recentVisits: 'हाल की विज़िट',
+  allVisits: 'सभी विज़िट',
+  allFilter: 'सभी',
+  flaggedFilter: 'चिह्नित',
+  brandCaption: 'कागज़ी काम से आज़ादी।',
+  savedOnDevice: 'इस फ़ोन में सुरक्षित',
+  careTitle: 'देखभाल के लिए ज़्यादा समय।',
+  careSub: 'नोट्स की ज़िम्मेदारी अपनी आवाज़ को दें।',
+  heroTitleHome: 'आपकी आवाज़, थोड़ी और देखभाल।',
+  heroTitleVisits: 'हर विज़िट, याद रखी गई।',
+  heroTitleFlow: 'एक विज़िट। एक बातचीत।',
+  heroSubHome: 'लिखने में कम समय। ज़रूरतमंद लोगों के साथ ज़्यादा समय।',
+  heroSubFlow: 'स्वाभाविक रूप से बोलें। सेव करने से पहले हर जानकारी जांच लें।',
+  heroEyebrow: 'रोज़मर्रा के काम के लिए',
+  heroHeading1: 'विज़िट बोलकर दर्ज करें।',
+  heroHeading2: 'रिश्ता बनाए रखें।',
+  heroBody: 'नाम, लक्षण, छोटी-छोटी बातें — बस बोलें, हम व्यवस्थित कर देंगे।',
+  step1: 'स्वाभाविक बोलें',
+  step2: 'मिलकर जांचें',
+  step3: 'विज़िट सेव करें',
+  voiceRecording: 'वॉइस रिकॉर्डिंग',
+  demoSession: 'डेमो सत्र',
+  footerNote: 'फ्रंटलाइन स्वास्थ्य कर्मियों के लिए।',
+  referredLabel: 'रेफ़र किया गया',
 };
 
 const en: Strings = {
@@ -279,6 +332,32 @@ const en: Strings = {
     chest_pain: 'chest pain',
     weakness: 'weakness',
   },
+  workspaceLabel: 'Your workspace',
+  visitHistory: 'Visit history',
+  recentVisits: 'Recent visits',
+  allVisits: 'All visits',
+  allFilter: 'All',
+  flaggedFilter: 'Flagged',
+  brandCaption: 'A little less paperwork.',
+  savedOnDevice: 'Visits saved on this device',
+  careTitle: 'More time for care.',
+  careSub: 'Let your voice take care of the notes.',
+  heroTitleHome: 'Your voice. A little more care.',
+  heroTitleVisits: 'Every visit, remembered.',
+  heroTitleFlow: 'One visit. One conversation.',
+  heroSubHome: 'Less time writing. More time with the people who need you.',
+  heroSubFlow: 'Speak naturally. Review every detail before saving.',
+  heroEyebrow: 'Made for your everyday',
+  heroHeading1: 'Speak the visit.',
+  heroHeading2: 'Keep the connection.',
+  heroBody: "Names, symptoms, little details. Just say it — we'll help you record it.",
+  step1: 'Speak naturally',
+  step2: 'Review together',
+  step3: 'Save your visit',
+  voiceRecording: 'Voice recording',
+  demoSession: 'Demo session',
+  footerNote: 'Thoughtfully made for frontline care.',
+  referredLabel: 'Referred',
 };
 
 const mr: Strings = {
@@ -339,6 +418,12 @@ const mr: Strings = {
     cough: 'खोकला',
     weakness: 'अशक्तपणा',
   },
+  workspaceLabel: 'तुमचे कार्यक्षेत्र',
+  visitHistory: 'भेटींचा इतिहास',
+  recentVisits: 'अलीकडील भेटी',
+  allVisits: 'सर्व भेटी',
+  allFilter: 'सर्व',
+  flaggedFilter: 'चिन्हांकित',
 };
 
 const ta: Strings = {
@@ -398,6 +483,12 @@ const ta: Strings = {
     cough: 'இருமல்',
     weakness: 'பலவீனம்',
   },
+  workspaceLabel: 'உங்கள் பணியிடம்',
+  visitHistory: 'வருகை வரலாறு',
+  recentVisits: 'சமீபத்திய வருகைகள்',
+  allVisits: 'அனைத்து வருகைகள்',
+  allFilter: 'அனைத்தும்',
+  flaggedFilter: 'குறிக்கப்பட்டவை',
 };
 
 export const STRINGS: Record<Lang, Strings> = { hi, en, mr, ta };
