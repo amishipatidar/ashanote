@@ -73,7 +73,12 @@ flowchart LR
 
 With the Sarvam proxy running and enabled, the first spoken note selects the visit’s read-back language. The worker can change it in the visit without changing the workspace language. Short notes (fewer than three words), missing or low language confidence (below 0.8), and unsupported languages prompt a one-time choice. Browser speech uses the selected workspace language. To try a simulated detection without an API key, enable **Settings → Demo Mode**, select **7 · Automatic visit language**, then start a **New visit**.
 
+### Public speech on Vercel
+
+On Vercel, `api/stt.js` and `api/tts.js` call Sarvam for live transcription and read-back. Before setting `SARVAM_API_KEY` as a sensitive production environment variable, publish a project firewall rule limiting POST requests by IP (20 per 60 seconds on the live site). The two endpoints share this allowance. Audio uploads are limited to 2 MiB and read-back text to 1,200 characters. A visit can still be reviewed using the tap controls if speech is unavailable.
+
 ### Language Support & Testing Status
+
 | Language | UI & Spoken Prompts | Parser | Live Speech Recognition | Status |
 |---|---|---|---|---|
 | **English (`en-IN`)** | Tested | Tested | Tested in Chrome & Safari | **Primary** |
@@ -94,6 +99,6 @@ Every rule in [`src/safety/dangerRules.ts`](src/safety/dangerRules.ts) cites its
 ---
 
 ## Honest Limitations
-- **Third-party speech dependency:** Live speech-to-text uses the browser Web Speech API (requires internet; sends audio to browser vendor servers; blocked in Brave and absent in Firefox). For production deployment, the `Recognizer` interface ([`src/speech/types.ts`](src/speech/types.ts)) is designed to swap to Bhashini or AI4Bharat IndicConformer.
+- **Third-party speech dependency:** Live transcription needs internet. When enabled, Sarvam receives the recorded clip and may synthesize read-back. Browser speech and live caption availability depend on the browser and installed voices.
 - **No field test yet:** Real-world testing with ASHA workers and clinician review are required before any clinical use.
 - **Local storage:** Visits are stored locally in browser `localStorage` ([`src/store/visits.ts`](src/store/visits.ts)) with no backend database.

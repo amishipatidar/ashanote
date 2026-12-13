@@ -115,7 +115,7 @@ export default function App() {
           : sarvamActive
             ? new SarvamRecognizer()
             : new WebSpeechRecognizer(),
-        synth: new BrowserSynth(false, sarvamActive),
+        synth: new BrowserSynth(false, sarvamActive && !settings.demo),
         lang: settings.lang,
         onChange: setFlowState,
         onSave: async (record, flags, lang) => {
@@ -213,6 +213,7 @@ export default function App() {
           <p>{flowState ? t.heroSubFlow : t.heroSubHome}</p></div>
           <span className="intro-flower" aria-hidden="true">✳</span>
         </div>
+        {!flowState && !settings.demo && sarvamActive && <p className="mb-3 text-sm text-neutral-600">{t.cloudSpeechNotice}</p>}
         {flowState ? (
           <FlowView
             state={flowState}
@@ -230,7 +231,7 @@ export default function App() {
           />
         ) : (
           <div className="space-y-6">
-            {!settings.demo && !liveSupported && (
+            {!settings.demo && !liveSupported && !sarvamActive && (
               <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">{t.unsupported}</div>
             )}
             {page === 'home' && <>
@@ -386,7 +387,7 @@ export default function App() {
                   onChange={(e) => setSettings((s) => ({ ...s, demo: e.target.checked }))}
                 />
               </label>
-              {!liveSupported && <p className="mt-1.5 text-xs text-red-700">{t.unsupported}</p>}
+              {!liveSupported && !sarvamActive && <p className="mt-1.5 text-xs text-red-700">{t.unsupported}</p>}
             </section>
             {settings.demo && (
               <section>
@@ -413,7 +414,7 @@ export default function App() {
                 <div>
                   <div className="text-sm font-medium text-neutral-900">Sarvam AI (saaras:v4)</div>
                   <div className="text-[11px] text-neutral-500">
-                    {sarvamReady ? 'Local proxy connected (key kept server-side)' : 'Proxy not running — using browser speech'}
+                    {sarvamReady ? 'Speech service connected' : 'Speech service unavailable — using browser speech'}
                   </div>
                 </div>
                 <input

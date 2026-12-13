@@ -18,6 +18,7 @@ export const LANGS: LangMeta[] = [
 export interface Strings {
   tagline: string;
   tapToSpeak: string;
+  cloudSpeechNotice: string;
   newVisit: string;
   listening: string;
   thinking: string;
@@ -130,6 +131,7 @@ export interface Strings {
 const hi: Strings = {
   tagline: 'बोलकर विज़िट दर्ज करें',
   tapToSpeak: 'बोलने के लिए दबाएं',
+  cloudSpeechNotice: 'लाइव आवाज़ को लिखने के लिए Sarvam को भेजा जाता है। आपका ब्राउज़र कैप्शन बना सकता है और Sarvam नोट पढ़कर सुना सकता है।',
   newVisit: 'नई विज़िट',
   listening: 'सुन रहे हैं…',
   thinking: 'समझ रहे हैं…',
@@ -263,6 +265,7 @@ const hi: Strings = {
 const en: Strings = {
   tagline: 'Record home visits by speaking',
   tapToSpeak: 'Tap to speak',
+  cloudSpeechNotice: 'Live audio goes to Sarvam for transcription. Your browser may process captions, and Sarvam may read the note aloud.',
   newVisit: 'New visit',
   listening: 'Listening…',
   thinking: 'Understanding…',
@@ -397,6 +400,7 @@ const mr: Strings = {
   ...hi,
   tagline: 'बोलून भेट नोंदवा',
   tapToSpeak: 'बोलण्यासाठी दाबा',
+  cloudSpeechNotice: 'बोललेले शब्द लिहिण्यासाठी आवाज Sarvam कडे पाठवला जातो. ब्राउझर कॅप्शन तयार करू शकतो आणि Sarvam नोंद वाचून दाखवू शकते.',
   newVisit: 'नवीन भेट',
   listening: 'ऐकत आहे…',
   thinking: 'समजून घेत आहे…',
@@ -499,6 +503,7 @@ const ta: Strings = {
   ...en,
   tagline: 'பேசி வருகையைப் பதிவு செய்யுங்கள்',
   tapToSpeak: 'பேச அழுத்தவும்',
+  cloudSpeechNotice: 'பேச்சை எழுத்தாக மாற்ற ஒலி Sarvam சேவைக்கு அனுப்பப்படும். உங்கள் உலாவியும் உரையைக் காட்டலாம். Sarvam குறிப்பை வாசிக்கலாம்.',
   newVisit: 'புதிய வருகை',
   listening: 'கேட்கிறது…',
   thinking: 'புரிந்துகொள்கிறது…',

@@ -17,9 +17,6 @@ export function loadDotEnv(dir = process.cwd()) {
   }
 }
 
-loadDotEnv();
-const PORT = Number(process.env.SARVAM_PROXY_PORT || 8787);
-
 export async function transcribeWithSarvam(audioBuffer, filename = 'clip.wav', opts = {}) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error('SARVAM_API_KEY not set in .env');
@@ -32,6 +29,7 @@ export async function transcribeWithSarvam(audioBuffer, filename = 'clip.wav', o
 
   const res = await fetch('https://api.sarvam.ai/speech-to-text', {
     method: 'POST',
+    signal: AbortSignal.timeout(15000),
     headers: { 'api-subscription-key': key },
     body: form,
   });
@@ -46,6 +44,7 @@ export async function synthesizeWithSarvam(text, languageCode = 'hi-IN') {
 
   const res = await fetch('https://api.sarvam.ai/text-to-speech', {
     method: 'POST',
+    signal: AbortSignal.timeout(15000),
     headers: {
       'api-subscription-key': key,
       'Content-Type': 'application/json',
@@ -63,6 +62,8 @@ export async function synthesizeWithSarvam(text, languageCode = 'hi-IN') {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  loadDotEnv();
+  const PORT = Number(process.env.SARVAM_PROXY_PORT || 8787);
   const server = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     if (req.method === 'OPTIONS') {
