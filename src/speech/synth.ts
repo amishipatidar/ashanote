@@ -43,17 +43,73 @@ function cleanForSpeech(text: string): string {
 }
 
 export class BrowserSynth implements Synth {
-  constructor(private muted = false) {}
+  private audio: HTMLAudioElement | null = null;
+  constructor(
+    private muted = false,
+    private allowSarvamTts = false,
+  ) {}
 
   hasVoice(bcp47: string): boolean {
-    return pickVoice(bcp47) !== null;
+    return pickVoice(bcp47) !== null || this.allowSarvamTts;
   }
 
-  speak(text: string, bcp47: string): Promise<void> {
+  private async speakViaSarvam(text: string, bcp47: string): Promise<boolean> {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, lang: bcp47 }),
+      });
+      clearTimeout(t);
+      if (!res.ok) return false;
+      const data = (await res.json()) as { audios?: string[] };
+      const b64 = data.audios?.[0];
+      if (!b64) return false;
+      await new Promise<void>((resolve) => {
+        const audio = new Audio(`data:audio/mp3;base64,${b64}`);
+        this.audio = audio;
+        const guard = setTimeout(() => {
+          this.audio = null;
+          resolve();
+        }, 12000);
+        audio.onended = () => {
+          clearTimeout(guard);
+          this.audio = null;
+          resolve();
+        };
+        audio.onerror = () => {
+          clearTimeout(guard);
+          this.audio = null;
+          resolve();
+        };
+        void audio.play().catch(() => {
+          clearTimeout(guard);
+          this.audio = null;
+          resolve();
+        });
+      });
+      return true;
+    } catch {
+      clearTimeout(t);
+      return false;
+    }
+  }
+
+  async speak(text: string, bcp47: string): Promise<void> {
     const ss = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
     const cleaned = cleanForSpeech(text);
     const voice = pickVoice(bcp47);
-    if (!ss || this.muted || !cleaned || !voice) {
+    if (this.muted || !cleaned) {
+      return new Promise((r) => setTimeout(r, Math.min(2500, 800 + text.length * 20)));
+    }
+    if (!voice && this.allowSarvamTts) {
+      const ok = await this.speakViaSarvam(cleaned, bcp47);
+      if (ok) return;
+    }
+    if (!ss || !voice) {
       return new Promise((r) => setTimeout(r, Math.min(2500, 800 + text.length * 20)));
     }
     return new Promise((resolve) => {
@@ -95,6 +151,10 @@ export class BrowserSynth implements Synth {
   }
 
   cancel(): void {
+    if (this.audio) {
+      this.audio.pause();
+      this.audio = null;
+    }
     if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
   }
 }

@@ -40,6 +40,28 @@ export async function transcribeWithSarvam(audioBuffer, filename = 'clip.wav', o
   return body;
 }
 
+export async function synthesizeWithSarvam(text, languageCode = 'hi-IN') {
+  const key = process.env.SARVAM_API_KEY;
+  if (!key) throw new Error('SARVAM_API_KEY not set in .env');
+
+  const res = await fetch('https://api.sarvam.ai/text-to-speech', {
+    method: 'POST',
+    headers: {
+      'api-subscription-key': key,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      text,
+      target_language_code: languageCode,
+      model: 'bulbul:v3',
+      output_audio_codec: 'mp3',
+    }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(`Sarvam TTS ${res.status}: ${JSON.stringify(body)}`);
+  return body;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const server = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -61,6 +83,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const mime = (req.headers['content-type'] || 'audio/webm').split(';')[0].trim();
         const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : mime.includes('wav') ? 'wav' : 'webm';
         const out = await transcribeWithSarvam(buf, `audio.${ext}`, { mime, model: 'saaras:v4', mode: 'codemix' });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(out));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: String(err.message || err) }));
+      }
+      return;
+    }
+    if (req.method === 'POST' && req.url?.startsWith('/api/tts')) {
+      try {
+        const chunks = [];
+        for await (const c of req) chunks.push(c);
+        const { text, lang } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        const out = await synthesizeWithSarvam(text, lang || 'hi-IN');
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(out));
       } catch (err) {
