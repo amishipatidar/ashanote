@@ -4,6 +4,7 @@
  * then sends the audio clip to `server/sarvam-proxy.mjs` (`saaras:v4`, `codemix`).
  * API key stays strictly server-side in `.env`.
  */
+import { LANGS } from '../i18n/strings';
 import type { ListenOptions, ListenResult, Recognizer } from './types';
 
 export async function isSarvamProxyReady(): Promise<boolean> {
@@ -15,6 +16,21 @@ export async function isSarvamProxyReady(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export function sarvamListenResult(response: unknown): ListenResult {
+  const data = response && typeof response === 'object' ? response : {};
+  const transcript = 'transcript' in data && typeof data.transcript === 'string' ? data.transcript.trim() : '';
+  if (!transcript) return { status: 'no-speech', transcript: '', confidence: -1 };
+
+  const tag = 'language_code' in data && typeof data.language_code === 'string'
+    ? data.language_code.trim().toLowerCase().split('-')[0] : '';
+  const probability = 'language_probability' in data ? data.language_probability : null;
+  // Short clips and low language confidence need a choice before switching the read-back.
+  const reliable = typeof probability === 'number' && probability >= 0.8 && probability <= 1
+    && transcript.split(/\s+/u).length >= 3;
+  const detectedLanguage = reliable ? LANGS.find(lang => lang.code === tag)?.code ?? null : null;
+  return { status: 'ok', transcript, confidence: -1, detectedLanguage };
 }
 
 export class SarvamRecognizer implements Recognizer {
@@ -153,13 +169,7 @@ export class SarvamRecognizer implements Recognizer {
               done({ status: 'network', transcript: '', confidence: -1 });
               return;
             }
-            const data = (await res.json()) as { transcript?: string };
-            const text = (data.transcript ?? '').trim();
-            if (!text) {
-              done({ status: 'no-speech', transcript: '', confidence: -1 });
-              return;
-            }
-            done({ status: 'ok', transcript: text, confidence: -1 });
+            done(sarvamListenResult(await res.json()));
           } catch {
             clearTimeout(t);
             done({ status: 'network', transcript: '', confidence: -1 });

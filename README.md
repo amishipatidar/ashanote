@@ -69,6 +69,10 @@ flowchart LR
 - **Parser Evaluation (`npm run eval`):** **30 / 30 (100%)** on [`eval/sentences.json`](eval/sentences.json), logged in [`eval/RESULTS.md`](eval/RESULTS.md).
 - **Important scope note:** Both `24/24` and `30/30` are **self-authored tests of the deterministic parser and dialog logic** on text inputs. They do **not** measure live speech recognition accuracy in noisy field conditions.
 
+### Automatic visit language
+
+With the Sarvam proxy running and enabled, the first spoken note selects the visit’s read-back language. The worker can change it in the visit without changing the workspace language. Short notes (fewer than three words), missing or low language confidence (below 0.8), and unsupported languages prompt a one-time choice. Browser speech uses the selected workspace language. To try a simulated detection without an API key, enable **Settings → Demo Mode**, select **7 · Automatic visit language**, then start a **New visit**.
+
 ### Language Support & Testing Status
 | Language | UI & Spoken Prompts | Parser | Live Speech Recognition | Status |
 |---|---|---|---|---|

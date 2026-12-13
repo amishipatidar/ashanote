@@ -53,6 +53,9 @@ export interface Strings {
   noVisitDetails: string;
   fallbackIntro: string;
   askCategory: string;
+  visitLanguage: string;
+  detectedLanguage: string;
+  chooseVisitLanguage: string;
   askName: string;
   confirmName: (name: string) => string;
   sahiHai: string;
@@ -158,6 +161,9 @@ const hi: Strings = {
   noVisitDetails: 'आपकी बात सुनाई दी, लेकिन विज़िट का विवरण समझ नहीं आया। कृपया मरीज़ का नाम, उम्र या लक्षण बताएं।',
   fallbackIntro: 'कोई बात नहीं। नीचे से चुनिए।',
   askCategory: 'यह कौन हैं — गर्भवती महिला, नवजात, बच्चा या बुज़ुर्ग?',
+  visitLanguage: 'विज़िट की भाषा',
+  detectedLanguage: 'पहचानी गई भाषा',
+  chooseVisitLanguage: 'इस विज़िट के लिए जवाब किस भाषा में चाहिए?',
   askName: 'उनका नाम क्या है?',
   confirmName: (n) => `नाम ${n} है। सही है?`,
   sahiHai: 'सही है?',
@@ -285,6 +291,9 @@ const en: Strings = {
   noVisitDetails: 'I heard you, but couldn’t identify visit details. Please describe the patient’s name, age or symptoms.',
   fallbackIntro: 'No problem. Please choose below.',
   askCategory: 'Who is this — a pregnant woman, newborn, child or elder?',
+  visitLanguage: 'Visit language',
+  detectedLanguage: 'Detected visit language',
+  chooseVisitLanguage: 'Which language should I use for this visit?',
   askName: 'What is their name?',
   confirmName: (n) => `The name is ${n}. Is that right?`,
   sahiHai: 'Is that right?',
@@ -401,6 +410,9 @@ const mr: Strings = {
   noVisitDetails: 'तुमचे बोलणे ऐकू आले, पण भेटीचा तपशील समजला नाही. कृपया रुग्णाचे नाव, वय किंवा लक्षणे सांगा.',
   fallbackIntro: 'काही हरकत नाही. खालून निवडा.',
   askCategory: 'हे कोण आहेत — गरोदर महिला, नवजात बाळ, मूल की वृद्ध?',
+  visitLanguage: 'भेटीची भाषा',
+  detectedLanguage: 'ओळखलेली भाषा',
+  chooseVisitLanguage: 'या भेटीसाठी मी कोणत्या भाषेत बोलू?',
   askName: 'त्यांचे नाव काय आहे?',
   confirmName: (n) => `नाव ${n} आहे. बरोबर आहे का?`,
   sahiHai: 'बरोबर आहे का?',
@@ -495,6 +507,9 @@ const ta: Strings = {
   noVisitDetails: 'நீங்கள் பேசியது கேட்டது, ஆனால் வருகை விவரங்களை அறிய முடியவில்லை. நோயாளியின் பெயர், வயது அல்லது அறிகுறிகளைக் கூறுங்கள்.',
   fallbackIntro: 'பரவாயில்லை. கீழே தேர்வு செய்யுங்கள்.',
   askCategory: 'இவர் யார் — கர்ப்பிணி, பிறந்த குழந்தை, குழந்தை அல்லது முதியவர்?',
+  visitLanguage: 'வருகைக்கான மொழி',
+  detectedLanguage: 'கண்டறியப்பட்ட மொழி',
+  chooseVisitLanguage: 'இந்த வருகைக்கு எந்த மொழியில் பேச வேண்டும்?',
   askName: 'அவர் பெயர் என்ன?',
   confirmName: (n) => `பெயர் ${n}. சரியா?`,
   sahiHai: 'சரியா?',

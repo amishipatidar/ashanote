@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DemoRecognizer, demoScenarioForLang } from '../../speech/demo';
+import { sarvamListenResult } from '../../speech/sarvam';
+import type { Lang } from '../../nlu/types';
 import { STRINGS } from '../../i18n/strings';
 import { VisitFlow } from '../flow';
 import type { DangerFlag } from '../../safety/dangerRules';
@@ -19,6 +21,7 @@ class ScriptedRecognizer implements Recognizer {
       transcript: s.transcript ?? '',
       confidence: s.confidence ?? 0.95,
       viaTap: s.viaTap,
+      detectedLanguage: s.detectedLanguage,
     };
   }
   stop() {}
@@ -321,5 +324,88 @@ describe('recoverable visits', () => {
     expect(onSave).toHaveBeenCalledTimes(2);
     expect(onSave.mock.calls[0]).toEqual(onSave.mock.calls[1]);
     expect(synth.spoken.filter(s => s === STRINGS.en.savedNoMatch)).toHaveLength(1);
+  });
+});
+
+describe('visit language', () => {
+  const transcript = 'name Kamla, age 28 years, cough';
+  const response = (code: unknown, probability: unknown, text = transcript) =>
+    sarvamListenResult({ transcript: text, language_code: code, language_probability: probability });
+
+  it.each(['hi', 'en', 'mr', 'ta'] as const)('uses the detected %s for read-back and saving', async lang => {
+    const first = response(lang + '-IN', 0.94);
+    expect(first.confidence).toBe(-1);
+    const speak = vi.fn(async (_text: string, _lang: string) => {});
+    const onSave = vi.fn();
+    const flow = new VisitFlow({
+      recognizer: new ScriptedRecognizer([first, { transcript: 'age 30 years', detectedLanguage: 'en' }, { transcript: 'yes' }]),
+      synth: { speak, cancel() {}, hasVoice() { return true; } }, lang: 'en', onChange() {}, onSave,
+    });
+    await flow.run();
+    expect(speak.mock.calls[0][1]).toBe('en-IN');
+    expect(speak.mock.calls.slice(1).every(([, locale]) => locale === lang + '-IN')).toBe(true);
+    expect(speak.mock.calls.some(([text]) => text.includes('30') && text.includes(STRINGS[lang].sahiHai))).toBe(true);
+    expect(flow.state.languageSource).toBe('detected');
+    expect(onSave.mock.calls[0][2]).toBe(lang);
+  });
+
+  it.each([
+    ['ta-IN', 0.79], ['bn-IN', 0.99], [null, 0.95], ['hi-IN', null], ['hi-IN', 2], ['mr-IN', '0.9'],
+  ])('asks once for a choice when Sarvam returns %s / %s', async (code, probability) => {
+    const recognizer = new ScriptedRecognizer([response(code, probability), { transcript: 'yes', detectedLanguage: 'en' }]);
+    const synth = new SilentSynth();
+    const flow = new VisitFlow({ recognizer, synth, lang: 'en', onSave() {},
+      onChange(s) { if (s.phase === 'choose-language') flow.chooseLanguage('ta'); },
+    });
+    await flow.run();
+    expect(flow.state.visitLang).toBe('ta');
+    expect(flow.state.record?.transcript).toBe(transcript);
+    expect(flow.state.phase).toBe('done');
+    expect(synth.spoken.filter(p => p === STRINGS.en.chooseVisitLanguage)).toHaveLength(1);
+  });
+
+  it('keeps a short unmatched transcript through language choice and tap entry', async () => {
+    const flow = new VisitFlow({
+      recognizer: new ScriptedRecognizer([response('hi-IN', 1, 'Sunita')]), synth: new SilentSynth(),
+      lang: 'en', onSave() {},
+      onChange(s) {
+        if (s.phase === 'choose-language') flow.chooseLanguage('hi');
+        if (s.phase === 'fallback') flow.submitFallback({ category: 'other', name: 'Sunita', symptoms: [] });
+      },
+    });
+    await flow.run();
+    expect(flow.state.languageSource).toBe('chosen');
+    expect(flow.state.record?.transcript).toBe('Sunita');
+  });
+
+  it('repeats a pending read-back after a manual override without consuming confirmation', async () => {
+    const synth = new SilentSynth();
+    const flow = new VisitFlow({
+      recognizer: new ScriptedRecognizer([response('hi-IN', 1), { transcript: 'yes' }]), synth,
+      lang: 'en', onSave() {},
+      onChange(s) {
+        if (s.expect === 'yesno' && s.languageSource === 'detected') flow.chooseLanguage('mr');
+      },
+    });
+    await flow.run();
+    for (const lang of ['hi', 'mr'] as Lang[]) expect(synth.spoken.some(p => p.endsWith(STRINGS[lang].sahiHai))).toBe(true);
+    expect(flow.state.visitLang).toBe('mr');
+    expect(flow.state.phase).toBe('done');
+  });
+
+  it('cancels an unresolved language choice without saving', async () => {
+    const onSave = vi.fn();
+    const flow = new VisitFlow({ recognizer: new ScriptedRecognizer([response('hi-IN', null)]),
+      synth: new SilentSynth(), lang: 'en', onSave, onChange(s) { if (s.phase === 'choose-language') flow.cancel(); },
+    });
+    await flow.run();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('uses the preferred language for a recognizer without detection', async () => {
+    const { state, spoken } = await runFlow([{ transcript }, { transcript: 'yes' }], 'hi');
+    expect(state.visitLang).toBe('hi');
+    expect(state.languageSource).toBe('preference');
+    expect(spoken).not.toContain(STRINGS.hi.chooseVisitLanguage);
   });
 });

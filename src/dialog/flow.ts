@@ -22,7 +22,7 @@ export const VERY_LOW_CONFIDENCE = 0.35;
 /** Below this, confirm any danger sign before alerting. */
 export const CONFIRM_CONFIDENCE = 0.7;
 
-export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'manual' | 'saving' | 'unsaved' | 'fallback' | 'done' | 'error';
+export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'manual' | 'choose-language' | 'saving' | 'unsaved' | 'fallback' | 'done' | 'error';
 export type Expect = 'visit' | 'yesno' | 'correction' | 'name' | 'category' | 'none';
 export type Outcome = 'referral' | 'nomatch' | 'nochecklist';
 
@@ -39,6 +39,8 @@ export interface FlowState {
   error: string | null;
   lastConfidence: number;
   inFallback: boolean;
+  visitLang: Lang;
+  languageSource: 'preference' | 'detected' | 'chosen';
 }
 
 export const initialFlowState: FlowState = {
@@ -54,6 +56,8 @@ export const initialFlowState: FlowState = {
   error: null,
   lastConfidence: -1,
   inFallback: false,
+  visitLang: 'en',
+  languageSource: 'preference',
 };
 
 export interface FallbackInput {
@@ -67,7 +71,7 @@ export interface FlowDeps {
   synth: Synth;
   lang: Lang;
   onChange: (s: FlowState) => void;
-  onSave: (record: VisitRecord, flags: DangerFlag[]) => void | Promise<void>;
+  onSave: (record: VisitRecord, flags: DangerFlag[], lang: Lang) => void | Promise<void>;
   enrichRecord?: (transcript: string, base: VisitRecord) => Promise<VisitRecord>;
 }
 
@@ -80,12 +84,51 @@ export class VisitFlow {
   private fallbackResolver: ((f: FallbackInput) => void) | null = null;
   private manualReplies = false;
   private retryResolver: (() => void) | null = null;
-  private t: Strings;
-  private bcp47: string;
+  private languageResolver: (() => void) | null = null;
+  private languageRevision = 0;
 
   constructor(private deps: FlowDeps) {
-    this.t = STRINGS[deps.lang];
-    this.bcp47 = langMeta(deps.lang).bcp47;
+    this.s.visitLang = deps.lang;
+  }
+
+  private get t() { return STRINGS[this.s.visitLang]; }
+  private get bcp47() { return langMeta(this.s.visitLang).bcp47; }
+
+  chooseLanguage(lang: Lang) {
+    if (this.cancelled || this.s.outcome) return;
+    if (this.s.phase !== 'choose-language' && lang === this.s.visitLang) return;
+    this.languageRevision++;
+    this.set({
+      visitLang: lang,
+      languageSource: 'chosen',
+      phase: this.s.phase === 'choose-language' ? 'thinking' : this.s.phase,
+    });
+    this.languageResolver?.();
+    this.tapResolver?.({ status: 'aborted', transcript: '', confidence: -1 });
+  }
+
+  private async useDetectedLanguage(lang: Lang | null) {
+    if (lang) {
+      this.set({ visitLang: lang, languageSource: 'detected' });
+      return;
+    }
+    await this.say(this.t.chooseVisitLanguage);
+    await new Promise<void>(resolve => {
+      this.languageResolver = resolve;
+      this.set({ phase: 'choose-language' });
+    });
+    this.languageResolver = null;
+    this.guard();
+  }
+
+  private async ask(prompt: (t: Strings) => string, expect: Expect): Promise<ListenResult> {
+    for (;;) {
+      const revision = this.languageRevision;
+      await this.say(prompt(this.t));
+      if (revision !== this.languageRevision) continue;
+      const reply = await this.listen(expect);
+      if (revision === this.languageRevision) return reply;
+    }
   }
 
   get state(): FlowState {
@@ -163,6 +206,7 @@ export class VisitFlow {
 
   cancel() {
     this.cancelled = true;
+    this.languageResolver?.();
     this.retryResolver?.();
     this.deps.synth.cancel();
     this.deps.recognizer.abort();
@@ -185,12 +229,12 @@ export class VisitFlow {
   }
 
   async run(): Promise<void> {
-    const t = this.t;
     try {
       // 1. Main note, with one retry, then tap fallback.
       let rec: VisitRecord | null = null;
-      let prompt = t.promptVisit;
+      let prompt = this.t.promptVisit;
       let heardWithoutDetails = false;
+      let fallbackTranscript: string | undefined;
       for (let attempt = 1; attempt <= 2 && !rec; attempt++) {
         this.set({ attempt });
         await this.say(prompt);
@@ -198,34 +242,41 @@ export class VisitFlow {
         heardWithoutDetails = false;
         if (r.status === 'unsupported' || r.status === 'denied' || r.status === 'network') {
           this.set({
-            error: r.status === 'denied' ? t.micDenied : r.status === 'network' ? t.speechNetworkError : t.unsupported,
+            error: r.status === 'denied' ? this.t.micDenied : r.status === 'network' ? this.t.speechNetworkError : this.t.unsupported,
           });
           break;
         }
         const tooUnsure = r.confidence >= 0 && r.confidence < VERY_LOW_CONFIDENCE;
         if (r.status === 'ok' && r.transcript.trim() && !tooUnsure) {
           this.set({ phase: 'thinking' });
+          if (r.detectedLanguage !== undefined && this.s.languageSource === 'preference') {
+            await this.useDetectedLanguage(r.detectedLanguage);
+            this.guard();
+          }
           let candidate = extract(r.transcript, r.confidence);
           if (this.deps.enrichRecord && (!candidate.category.value || !candidate.symptoms.length || !candidate.name.value)) {
             candidate = await this.deps.enrichRecord(r.transcript, candidate);
           }
           if (isMeaningful(candidate)) rec = candidate;
-          else heardWithoutDetails = true;
+          else {
+            heardWithoutDetails = true;
+            if (r.detectedLanguage !== undefined) fallbackTranscript = r.transcript;
+            if (r.detectedLanguage === null) break;
+          }
         }
-        prompt = heardWithoutDetails ? t.noVisitDetails : t.noiseRetry;
+        prompt = heardWithoutDetails ? this.t.noVisitDetails : this.t.noiseRetry;
       }
 
       if (!rec) {
-        await this.say(heardWithoutDetails ? `${t.noVisitDetails} ${t.fallbackIntro}` : t.fallbackIntro);
-        rec = await this.fallback();
+        await this.say(heardWithoutDetails ? `${this.t.noVisitDetails} ${this.t.fallbackIntro}` : this.t.fallbackIntro);
+        rec = await this.fallback(fallbackTranscript);
         return await this.finish(rec);
       }
       this.set({ record: rec });
 
       // 2. One short follow-up for a missing category.
       if (!rec.category.value) {
-        await this.say(t.askCategory);
-        const r = await this.listen('category');
+        const r = await this.ask(t => t.askCategory, 'category');
         const c = detectCategoryWords(normalize(r.transcript).text);
         rec = { ...rec, category: { value: c ?? 'other', confidence: c ? 0.95 : 0.3 } };
         this.set({ record: rec });
@@ -233,17 +284,15 @@ export class VisitFlow {
 
       // 3. Name: ask if missing; confirm if unsure. Never auto-correct.
       if (!rec.name.value) {
-        await this.say(t.askName);
-        const r = await this.listen('name');
+        const r = await this.ask(t => t.askName, 'name');
         const nm = parseNameAnswer(r.transcript);
         if (nm) rec = { ...rec, name: { value: nm, confidence: 0.9 } };
         this.set({ record: rec });
       } else if (rec.name.confidence < 0.7) {
-        await this.say(t.confirmName(rec.name.value));
-        const yn = classifyYesNo((await this.listen('yesno')).transcript);
+        const name = rec.name.value;
+        const yn = classifyYesNo((await this.ask(t => t.confirmName(name), 'yesno')).transcript);
         if (yn.intent !== 'yes') {
-          await this.say(t.askName);
-          const nm = parseNameAnswer((await this.listen('name')).transcript);
+          const nm = parseNameAnswer((await this.ask(t => t.askName, 'name')).transcript);
           rec = { ...rec, name: { value: nm, confidence: nm ? 0.9 : 0 } };
         } else {
           rec = { ...rec, name: { ...rec.name, confidence: 0.95 } };
@@ -254,8 +303,8 @@ export class VisitFlow {
       // 4. Read back; accept yes, or a spoken correction. Up to 4 rounds.
       let confirmed = false;
       for (let round = 0; round < 4; round++) {
-        await this.say(`${summarize(rec, t)} ${t.sahiHai}`);
-        const r = await this.listen('yesno');
+        const record = rec;
+        const r = await this.ask(t => `${summarize(record, t)} ${t.sahiHai}`, 'yesno');
         const yn = classifyYesNo(r.transcript);
         if (yn.intent === 'yes') {
           confirmed = true;
@@ -272,8 +321,7 @@ export class VisitFlow {
               continue;
             }
           }
-          await this.say(t.askCorrection);
-          correction = (await this.listen('correction')).transcript;
+          correction = (await this.ask(t => t.askCorrection, 'correction')).transcript;
         } else {
           correction = r.transcript; // maybe she said the correction directly
         }
@@ -282,11 +330,11 @@ export class VisitFlow {
           rec = res.record;
           this.set({ record: rec });
         } else {
-          await this.say(`${t.didntUnderstand} ${t.sayYesNo}`);
+          await this.say(`${this.t.didntUnderstand} ${this.t.sayYesNo}`);
         }
       }
 
-      if (!confirmed) throw new Error(t.notConfirmed);
+      if (!confirmed) throw new Error(this.t.notConfirmed);
 
       // 5. Danger signs heard with low confidence are confirmed one by one.
       rec = await this.confirmUnsureDangerSigns(rec);
@@ -303,8 +351,7 @@ export class VisitFlow {
     const symptoms = [...new Set(flags.map((f) => f.symptom))];
     let out = rec;
     for (const s of symptoms) {
-      await this.say(this.t.confirmSymptom(this.t.symptoms[s]));
-      const yn = classifyYesNo((await this.listen('yesno')).transcript);
+      const yn = classifyYesNo((await this.ask(t => t.confirmSymptom(t.symptoms[s]), 'yesno')).transcript);
       if (yn.intent === 'unknown') throw new Error(this.t.notConfirmed);
       if (yn.intent === 'no') out = { ...out, symptoms: out.symptoms.filter((x) => x !== s) };
       this.set({ record: out });
@@ -312,12 +359,12 @@ export class VisitFlow {
     return { ...out, symptomConfidence: 1 };
   }
 
-  private fallback(): Promise<VisitRecord> {
+  private fallback(transcript?: string): Promise<VisitRecord> {
     return new Promise((resolve) => {
       this.fallbackResolver = (f) => {
         this.fallbackResolver = null;
         this.set({ inFallback: false });
-        const rec = emptyRecord('(tap input)');
+        const rec = emptyRecord(transcript ?? '(tap input)');
         rec.category = { value: f.category, confidence: 1 };
         rec.symptoms = f.symptoms;
         rec.name = { value: f.name, confidence: f.name ? 0.9 : 0 };
@@ -338,7 +385,7 @@ export class VisitFlow {
       this.guard();
       this.set({ phase: 'saving', expect: 'none', record: final, assistant: '', error: captureError });
       try {
-        await this.deps.onSave(final, flags);
+        await this.deps.onSave(final, flags, this.s.visitLang);
         break;
       } catch {
         this.guard();

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { initialFlowState, VisitFlow, type FlowState } from './dialog/flow';
+import { VisitFlow, type FlowState } from './dialog/flow';
 import { LANGS, langMeta, STRINGS } from './i18n/strings';
 import type { Category, Lang } from './nlu/types';
 import { enrichWithGemini } from './nlu/llmFallback';
@@ -118,8 +118,8 @@ export default function App() {
         synth: new BrowserSynth(false, sarvamActive),
         lang: settings.lang,
         onChange: setFlowState,
-        onSave: async (record, flags) => {
-          const visit = { id, createdAt: new Date().toISOString(), record, flags, lang: settings.lang, demo: settings.demo };
+        onSave: async (record, flags, lang) => {
+          const visit = { id, createdAt: new Date().toISOString(), record, flags, lang, demo: settings.demo };
           setVisits(await updateVisits((current) => [visit, ...current]));
         },
         enrichRecord: settings.geminiKey?.trim()
@@ -127,7 +127,7 @@ export default function App() {
           : undefined,
       });
       flowRef.current = flow;
-      setFlowState({ ...initialFlowState });
+      setFlowState(flow.state);
       void flow.run();
     },
     [settings, sarvamActive],
@@ -560,6 +560,27 @@ function FlowView({
 
   return (
     <div className="flow-panel space-y-4">
+      {state.phase === 'choose-language' ? (
+        <fieldset className="space-y-2">
+          <legend className="font-medium">{t.visitLanguage}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {LANGS.map(lang => (
+              <BigButton key={lang.code} tone="secondary" onClick={() => flow?.chooseLanguage(lang.code)}>
+                <span lang={lang.code}>{lang.label}</span>
+              </BigButton>
+            ))}
+          </div>
+        </fieldset>
+      ) : state.languageSource !== 'preference' && (
+        <label className="flex items-center gap-3 text-sm font-medium">
+          {state.languageSource === 'detected' ? t.detectedLanguage : t.visitLanguage}
+          <select className="rounded-lg border p-2" value={state.visitLang}
+            disabled={!!state.outcome || ['saving', 'unsaved', 'error'].includes(state.phase)}
+            onChange={event => flow?.chooseLanguage(event.target.value as Lang)}>
+            {LANGS.map(lang => <option key={lang.code} value={lang.code} lang={lang.code}>{lang.label}</option>)}
+          </select>
+        </label>
+      )}
       {state.error && (
         <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">
           <div role="alert">{state.error}</div>
@@ -578,7 +599,7 @@ function FlowView({
       {state.assistant && (
         <div className="rounded-xl border border-neutral-200 bg-white p-4">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">{statusText || 'AshaNote'}</div>
-          <div className="mt-1 text-lg font-medium leading-snug text-neutral-900">{state.assistant}</div>
+          <div lang={state.visitLang} className="mt-1 text-lg font-medium leading-snug text-neutral-900">{state.assistant}</div>
         </div>
       )}
 
