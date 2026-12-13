@@ -7,45 +7,41 @@ Built for the **Scaler x Wispr Flow "India Runs on Voice"** hackathon (Healthcar
 
 ---
 
-## Quick Start (No `.env` or API Keys Required)
+## Quick Start
 
-### Option 1: Docker Compose (recommended)
+### Option 1: Local Node + Sarvam Speech Proxy (Recommended for Finale)
+```bash
+npm install
+cp .env.example .env   # Add SARVAM_API_KEY in .env (never committed)
+npm run dev:sarvam     # Starts server/sarvam-proxy.mjs on http://127.0.0.1:8787
+npm run dev            # Starts Vite app on http://localhost:5173
+```
+*(Without `SARVAM_API_KEY`, the app runs using the browser Web Speech API in Chrome/Safari, or switches to labelled **Demo Mode** in unsupported browsers like Brave or Firefox.)*
+
+### Option 2: Docker Compose (No `.env` Required)
 ```bash
 docker compose up --build
 ```
-Open **http://localhost:8080** in **Google Chrome** (or Safari) for Live Voice.
-No `.env` file and no secret keys are required. Optional settings are documented in [`.env.example`](.env.example).
-
-*(Browsers that block or lack Web Speech recognition, such as Brave or Firefox, automatically switch to labelled **Demo Mode**, where you can run scripted scenarios or type custom test sentences and follow-ups.)*
-
-### Option 2: Local Node
-```bash
-npm install
-npm run dev
-```
-Open **http://localhost:5173** in Google Chrome or Safari.
+Open **http://localhost:8080** in Google Chrome or Safari.
 
 ### Tests, Evaluation & Build
 ```bash
-npm test       # 24 Vitest unit & end-to-end dialog flow tests
-npm run eval   # 30-sentence deterministic parser evaluation (writes eval/RESULTS.md)
-npm run build  # TypeScript check + production bundle
+npm run typecheck         # TypeScript check
+npm test                  # 38 Vitest unit & end-to-end dialog flow tests
+npm run eval              # 45-sentence parser evaluation (writes eval/RESULTS.md)
+npm run eval:independent  # Separate harness for eval/independent.json
+npm run build             # TypeScript check + production bundle
 ```
 
 ---
 
 ## How the Core Voice Flow Works
-1. **Speak freely:** Tap the mic once. AshaNote prompts aloud and listens for up to 60 seconds in English, Hindi, or code-mixed speech.
-2. **Deterministic extraction:** The rule-based TypeScript parser extracts `name`, `category` (`pregnant`, `newborn`, `child`, `elder`), `symptoms`, `duration`, and `age / pregnancy month`.
-3. **One short follow-up:** If category or name is missing or low-confidence, the app asks one targeted question. Names are never auto-corrected.
-4. **Spoken read-back & voice correction:** Reads the summary aloud with numbers and accepts `"Yes"` / `"Haan"` or `"No"` / `"Nahi"` followed by a single-field spoken correction (for example, `"age 30 years"`).
-5. **Low-confidence confirmation & danger check:** Danger signs from low-confidence speech are confirmed aloud before alerting. Confirmed signs matching official checklists trigger a referral banner citing the source.
-6. **2-retry tap fallback:** After 2 failed or noisy listening attempts, the app switches to large tap-to-choose buttons.
-7. **Export:** One-click **CSV** and structured **JSON** export from Today's Visits, designed to map to RCH-style fields.
-
-### Live Mode vs. Demo Mode
-- **LIVE:** Uses browser Web Speech API (`SpeechRecognition`) and `speechSynthesis`, with a live Web Audio amplitude meter (`AnalyserNode`).
-- **DEMO MODE:** Clearly labelled with an amber banner and `DEMO` badges. Runs scripted scenarios or custom typed sentences and follow-ups through the exact same parser and dialog pipeline.
+1. **Speak freely:** Tap the mic once. AshaNote prompts aloud and listens in Hindi, English, Hinglish, Marathi, or Tamil.
+2. **Off-script NLU & extraction:** The deterministic parser ([`src/nlu/`](src/nlu/)) extracts `name`, `category` (`pregnant`, `newborn`, `child`, `elder`), `symptoms`, `duration`, and `age / pregnancy month` even from out-of-order speech, negations, and false positives (e.g. `"BP normal"`).
+3. **One short follow-up & voice correction:** If category or name is missing, the app asks one targeted question. Supports spoken read-back and single-field corrections (e.g. `"actually month 8"`, `"remove headache"`).
+4. **Deterministic danger check:** Confirmed symptoms matching official MoHFW checklists trigger an urgent referral banner citing the source. An optional **Gemini fallback** ([`src/nlu/llmFallback.ts`](src/nlu/llmFallback.ts)) is **off by default** in Settings (with an explicit consent notice); danger-sign rules always run locally.
+5. **2-retry tap fallback:** After 2 failed or noisy listening attempts, the app switches to large tap-to-choose buttons.
+6. **Visit detail sheet & export:** Tap any visit card to inspect the full transcript, capture mode, rule trace, and **Local referral status** toggle, or export **CSV** and **RCH-style JSON**.
 
 ---
 
@@ -53,29 +49,30 @@ npm run build  # TypeScript check + production bundle
 
 ```mermaid
 flowchart LR
-  Mic["Mic / Web Audio Level"] --> SR["Recognizer (WebSpeech | Demo)"]
+  Mic["Mic / Web Audio Level"] --> SR["Recognizer (Sarvam STT Proxy | WebSpeech | Demo)"]
   SR --> Flow["VisitFlow Dialog Loop"]
-  Flow --> NLU["Deterministic NLU (normalize, lexicon, extract, corrections)"]
-  NLU --> Safety["MoHFW Danger Checklist (MCP, HBNC, IMNCI)"]
-  Safety --> UI["Minimal Mobile UI + TTS Read-back"]
-  UI --> Store["localStorage + CSV / RCH-style JSON Export"]
+  Flow --> NLU["Deterministic NLU (Off-script, Corrections, Optional Gemini Fallback)"]
+  NLU --> Safety["Local MoHFW Danger Rules (MCP, HBNC, IMNCI)"]
+  Safety --> UI["Mobile-First UI + Web Speech / Sarvam TTS"]
+  UI --> Store["localStorage + Rule Trace + CSV / RCH-style JSON"]
 ```
 
 ---
 
 ## Verification & Evaluation Results
 
-- **Unit & End-to-End Flow Tests (`npm test`):** **24 / 24 passed** across 4 test suites (`nlu`, `dangerRules`, `export`, and `VisitFlow` end-to-end).
-- **Parser Evaluation (`npm run eval`):** **30 / 30 (100%)** on [`eval/sentences.json`](eval/sentences.json), logged in [`eval/RESULTS.md`](eval/RESULTS.md).
-- **Important scope note:** Both `24/24` and `30/30` are **self-authored tests of the deterministic parser and dialog logic** on text inputs. They do **not** measure live speech recognition accuracy in noisy field conditions.
+- **Unit & End-to-End Flow Tests (`npm test`):** **38 / 38 passed** across 4 test suites (`nlu`, `dangerRules`, `export`, and `VisitFlow`).
+- **Parser Evaluation (`npm run eval`):** **45 / 45 (100%)** on [`eval/sentences.json`](eval/sentences.json) (including 15 off-script cases), logged in [`eval/RESULTS.md`](eval/RESULTS.md).
+- **Independent Test Harness (`npm run eval:independent`):** [`eval/independent.json`](eval/independent.json) is separated from self-authored cases to report external field-test results honestly.
+- **Important scope note:** `38/38` and `45/45` test the deterministic parser and dialog logic on text inputs. They do **not** measure live speech recognition accuracy in noisy village homes.
 
 ### Language Support & Testing Status
-| Language | UI & Spoken Prompts | Parser | Live Speech Recognition | Status |
-|---|---|---|---|---|
-| **English (`en-IN`)** | Tested | Tested | Tested in Chrome & Safari | **Primary** |
-| **Hindi (`hi-IN`)** | Tested | Tested (Devanagari + Hinglish) | Tested in Chrome | **Supported** |
-| **Marathi (`mr-IN`)** | Translated | 1 eval case (`S13`) | Not field-tested | **Experimental** |
-| **Tamil (`ta-IN`)** | Translated | 1 eval case (`S14`) | Not field-tested | **Experimental** |
+| Language | UI & Spoken Prompts | Speech Recognition & TTS | Status |
+|---|---|---|---|
+| **English (`en-IN`)** | Translated & tested | Sarvam STT + Web Speech | **Primary** |
+| **Hindi (`hi-IN`)** | Translated & tested | Sarvam STT + Web Speech | **Supported** |
+| **Marathi (`mr-IN`)** | Translated | Sarvam STT (`saaras:v3`) + Sarvam TTS (`bulbul:v3`) | **Experimental** |
+| **Tamil (`ta-IN`)** | Translated | Sarvam STT (`saaras:v3`) + Sarvam TTS (`bulbul:v3`) | **Experimental** |
 
 ---
 
@@ -89,7 +86,7 @@ Every rule in [`src/safety/dangerRules.ts`](src/safety/dangerRules.ts) cites its
 
 ---
 
-## Honest Limitations
-- **Third-party speech dependency:** Live speech-to-text uses the browser Web Speech API (requires internet; sends audio to browser vendor servers; blocked in Brave and absent in Firefox). For production deployment, the `Recognizer` interface ([`src/speech/types.ts`](src/speech/types.ts)) is designed to swap to Bhashini or AI4Bharat IndicConformer.
-- **No field test yet:** Real-world testing with ASHA workers and clinician review are required before any clinical use.
-- **Local storage:** Visits are stored locally in browser `localStorage` ([`src/store/visits.ts`](src/store/visits.ts)) with no backend database.
+## Honest Limitations & Roadmap
+- **Internet dependency for cloud speech:** Sarvam STT/TTS and Web Speech require internet. Visits save locally on-device; post-hackathon roadmap adds an offline IndexedDB audio queue and on-device Indic STT.
+- **No field test yet:** Real-world testing with ASHA workers and clinician review of the danger-sign list are required before any clinical use.
+- **Local storage & future doctor connect:** Visits are stored locally in `localStorage` ([`src/store/visits.ts`](src/store/visits.ts)). Next phase adds direct doctor-patient connect so flagged referrals route straight to an ANM or PHC doctor for follow-up.
