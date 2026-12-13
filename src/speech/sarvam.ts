@@ -159,7 +159,7 @@ export class SarvamRecognizer implements Recognizer {
               done({ status: 'no-speech', transcript: '', confidence: -1 });
               return;
             }
-            done({ status: 'ok', transcript: text, confidence: 0.92 });
+            done({ status: 'ok', transcript: text, confidence: -1 });
           } catch {
             clearTimeout(t);
             done({ status: 'network', transcript: '', confidence: -1 });

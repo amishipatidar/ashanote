@@ -62,6 +62,11 @@ export interface Strings {
   confirmSymptom: (symptom: string) => string;
   referral: (reasons: string) => string;
   notConfirmed: string;
+  saveFailed: string;
+  storageError: string;
+  manualReply: string;
+  typeReply: string;
+  send: string;
   savedNoMatch: string;
   savedNoChecklist: string;
   // record card
@@ -162,6 +167,11 @@ const hi: Strings = {
   confirmSymptom: (s) => `क्या ${s} है? हाँ या नहीं बोलिए।`,
   referral: (r) => `यह केस स्वास्थ्य केंद्र भेजना चाहिए। कारण: ${r}।`,
   notConfirmed: 'विज़िट सेव नहीं हुई क्योंकि विवरण की पुष्टि नहीं हो सकी। नई विज़िट शुरू करें या रद्द करें।',
+  saveFailed: 'विज़िट सेव नहीं हुई। इस पेज पर रहें, ब्राउज़र में जगह या स्टोरेज की अनुमति जाँचें और फिर सेव करें।',
+  storageError: 'इस ब्राउज़र में बदलाव सेव नहीं हुआ। स्टोरेज की जगह और अनुमति जाँचें।',
+  manualReply: 'आवाज़ उपलब्ध नहीं है। इसी विज़िट को जारी रखने के लिए जवाब लिखें या चुनें।',
+  typeReply: 'अपना जवाब लिखें',
+  send: 'भेजें',
   savedNoMatch: 'विज़िट सेव हो गई। चेकलिस्ट का कोई खतरे का लक्षण मेल नहीं खाया। शक हो तो ANM से बात करें।',
   savedNoChecklist: 'विज़िट सेव हो गई। इस श्रेणी के लिए ऐप में कोई सरकारी चेकलिस्ट नहीं है।',
   fName: 'नाम',
@@ -284,6 +294,11 @@ const en: Strings = {
   confirmSymptom: (s) => `Is there ${s}? Please say yes or no.`,
   referral: (r) => `This case should be referred to the health centre. Reason: ${r}.`,
   notConfirmed: 'Visit not saved because the details were not confirmed. Start a new visit or cancel.',
+  saveFailed: 'Visit not saved. Keep this page open, check browser storage space or permissions, then try Save again.',
+  storageError: 'Changes could not be saved on this device. Check browser storage space and permissions.',
+  manualReply: 'Voice is unavailable. Type or tap your answer to continue this visit.',
+  typeReply: 'Type your answer',
+  send: 'Send',
   savedNoMatch: 'Visit saved. No checklist danger sign matched. If in doubt, talk to the ANM.',
   savedNoChecklist: 'Visit saved. The app has no government checklist for this category.',
   fName: 'Name',
@@ -395,6 +410,11 @@ const mr: Strings = {
   confirmSymptom: (s) => `${s} आहे का? हो किंवा नाही म्हणा.`,
   referral: (r) => `हे प्रकरण आरोग्य केंद्रात पाठवावे. कारण: ${r}.`,
   notConfirmed: 'तपशीलांची पुष्टी झाली नाही, त्यामुळे भेट सेव्ह झाली नाही. नवीन भेट सुरू करा किंवा रद्द करा.',
+  saveFailed: 'भेट सेव्ह झाली नाही. हे पान उघडे ठेवा, ब्राउझरमधील जागा किंवा परवानगी तपासा आणि पुन्हा सेव्ह करा.',
+  storageError: 'बदल सेव्ह झाले नाहीत. ब्राउझरमधील जागा आणि परवानगी तपासा.',
+  manualReply: 'आवाज उपलब्ध नाही. ही भेट सुरू ठेवण्यासाठी उत्तर लिहा किंवा निवडा.',
+  typeReply: 'उत्तर लिहा',
+  send: 'पाठवा',
   savedNoMatch: 'भेट सेव्ह झाली. यादीतील कोणतेही धोक्याचे लक्षण जुळले नाही. शंका असल्यास ANM शी बोला.',
   savedNoChecklist: 'भेट सेव्ह झाली. या गटासाठी ॲपमध्ये सरकारी यादी नाही.',
   referTitle: 'आरोग्य केंद्रात पाठवा',
@@ -484,6 +504,11 @@ const ta: Strings = {
   confirmSymptom: (s) => `${s} இருக்கிறதா? ஆம் அல்லது இல்லை சொல்லுங்கள்.`,
   referral: (r) => `இவரை சுகாதார நிலையத்திற்கு அனுப்ப வேண்டும். காரணம்: ${r}.`,
   notConfirmed: 'விவரங்கள் உறுதிப்படுத்தப்படாததால் வருகை சேமிக்கப்படவில்லை. புதிய வருகையைத் தொடங்கவும் அல்லது ரத்து செய்யவும்.',
+  saveFailed: 'வருகை சேமிக்கப்படவில்லை. இந்தப் பக்கத்தைத் திறந்தபடி வைத்து, உலாவியின் சேமிப்பிடத்தையும் அனுமதியையும் சரிபார்த்து மீண்டும் சேமிக்கவும்.',
+  storageError: 'மாற்றங்களைச் சேமிக்க முடியவில்லை. உலாவியின் சேமிப்பிடத்தையும் அனுமதியையும் சரிபார்க்கவும்.',
+  manualReply: 'குரல் வசதி கிடைக்கவில்லை. இந்த வருகையைத் தொடர பதிலைத் தட்டச்சு செய்யவும் அல்லது தேர்ந்தெடுக்கவும்.',
+  typeReply: 'பதிலைத் தட்டச்சு செய்யவும்',
+  send: 'அனுப்பு',
   savedNoMatch: 'வருகை சேமிக்கப்பட்டது. பட்டியலில் உள்ள அபாய அறிகுறி எதுவும் பொருந்தவில்லை. சந்தேகம் இருந்தால் ANM-இடம் பேசுங்கள்.',
   savedNoChecklist: 'வருகை சேமிக்கப்பட்டது. இந்த வகைக்கு அரசு பட்டியல் இல்லை.',
   referTitle: 'சுகாதார நிலையத்திற்கு அனுப்பவும்',

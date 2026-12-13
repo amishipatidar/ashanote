@@ -39,30 +39,34 @@ function seed(): SavedVisit[] {
   ];
 }
 
+function readVisits(): SavedVisit[] {
+  const raw = localStorage.getItem(KEY);
+  if (raw === null) {
+    const samples = seed();
+    localStorage.setItem(KEY, JSON.stringify(samples));
+    return samples;
+  }
+  const visits = JSON.parse(raw);
+  if (!Array.isArray(visits)) throw new Error('Unreadable visit history');
+  return visits;
+}
+
 export function loadVisits(): SavedVisit[] {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw === null) {
-      const s = seed();
-      localStorage.setItem(KEY, JSON.stringify(s));
-      return s;
-    }
-    return JSON.parse(raw) as SavedVisit[];
+    return readVisits();
   } catch {
     return [];
   }
 }
 
-export function persistVisits(v: SavedVisit[]): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(v));
-  } catch {
-    /* storage full / private mode */
-  }
-}
-
-export function clearVisits(): void {
-  localStorage.setItem(KEY, '[]');
+/** Re-read under the lock so a stale tab cannot replace a newer visit history. */
+export async function updateVisits(change: ((visits: SavedVisit[]) => SavedVisit[]) | 'clear'): Promise<SavedVisit[]> {
+  const write = () => {
+    const next = change === 'clear' ? [] : change(readVisits());
+    localStorage.setItem(KEY, JSON.stringify(next));
+    return next;
+  };
+  return navigator.locks ? navigator.locks.request(KEY, write) : write();
 }
 
 /** Flagged first, then newest first. */

@@ -14,15 +14,20 @@ export interface YesNoResult {
   remainder: string;
 }
 
+// Words that occur in plain confirmations such as “haan sahi hai” and “yes that's right”.
+const CONFIRMATION_FILLERS = new Set(['hai', 'hain', 'है', 'हैं', 'आहे', 'ahe', 'that', 's', 'thats', 'it', 'is']);
+
 export function classifyYesNo(text: string): YesNoResult {
   const n = normalize(text);
   for (let i = 0; i < Math.min(n.norm.length, 3); i++) {
     const t = n.norm[i];
     if (NO_WORDS.has(t)) return { intent: 'no', remainder: n.raw.slice(i + 1).join(' ') };
     if (YES_WORDS.has(t)) {
-      // "haan ji" / "ji haan" / "haan sahi hai" are all yes; "sahi nahi" is no
-      if (n.norm.slice(i + 1, i + 3).some((x) => NO_WORDS.has(x))) return { intent: 'no', remainder: n.raw.slice(i + 2).join(' ') };
-      return { intent: 'yes', remainder: n.raw.slice(i + 1).join(' ') };
+      // A qualified answer can contain a correction, even if it begins with “yes”.
+      if (!n.norm.every((word) => YES_WORDS.has(word) || NO_WORDS.has(word) || CONFIRMATION_FILLERS.has(word))) {
+        return { intent: 'unknown', remainder: text };
+      }
+      return { intent: n.norm.some((word) => NO_WORDS.has(word)) ? 'no' : 'yes', remainder: '' };
     }
   }
   return { intent: 'unknown', remainder: text };
@@ -91,7 +96,6 @@ export function applyCorrection(record: VisitRecord, utterance: string): Correct
   for (const s of scan.present) if (!set.has(s)) { set.add(s); changed.add('symptoms'); }
   for (const s of scan.negated) if (set.delete(s)) changed.add('symptoms');
   rec.symptoms = [...set];
-  if (changed.has('symptoms')) rec.symptomConfidence = 1; // explicitly confirmed by the worker
 
   return { record: rec, changed: [...changed] };
 }

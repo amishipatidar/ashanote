@@ -22,7 +22,7 @@ export const VERY_LOW_CONFIDENCE = 0.35;
 /** Below this, confirm any danger sign before alerting. */
 export const CONFIRM_CONFIDENCE = 0.7;
 
-export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'fallback' | 'done' | 'error';
+export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'manual' | 'saving' | 'unsaved' | 'fallback' | 'done' | 'error';
 export type Expect = 'visit' | 'yesno' | 'correction' | 'name' | 'category' | 'none';
 export type Outcome = 'referral' | 'nomatch' | 'nochecklist';
 
@@ -67,7 +67,7 @@ export interface FlowDeps {
   synth: Synth;
   lang: Lang;
   onChange: (s: FlowState) => void;
-  onSave: (record: VisitRecord, flags: DangerFlag[]) => void;
+  onSave: (record: VisitRecord, flags: DangerFlag[]) => void | Promise<void>;
   enrichRecord?: (transcript: string, base: VisitRecord) => Promise<VisitRecord>;
 }
 
@@ -78,6 +78,8 @@ export class VisitFlow {
   private cancelled = false;
   private tapResolver: ((r: ListenResult) => void) | null = null;
   private fallbackResolver: ((f: FallbackInput) => void) | null = null;
+  private manualReplies = false;
+  private retryResolver: (() => void) | null = null;
   private t: Strings;
   private bcp47: string;
 
@@ -108,7 +110,6 @@ export class VisitFlow {
 
   private listen(expect: Expect, continuous = false): Promise<ListenResult> {
     this.guard();
-    this.set({ phase: 'listening', expect, interim: '' });
     return new Promise<ListenResult>((resolve) => {
       let settled = false;
       const fin = (r: ListenResult) => {
@@ -121,18 +122,31 @@ export class VisitFlow {
         fin(r);
         this.deps.recognizer.abort();
       };
-      this.deps.recognizer
-        .listen({
-          lang: this.bcp47,
-          continuous,
-          maxMs: continuous ? 60000 : 8000,
-          silenceMs: continuous ? 2500 : 1200,
-          onInterim: (text) => this.set({ interim: text }),
-        })
-        .then(fin);
+      if (this.manualReplies) {
+        this.set({ phase: 'manual', expect, interim: '' });
+        return;
+      }
+      this.set({ phase: 'listening', expect, interim: '' });
+      if (settled) return;
+      const received = (r: ListenResult) => {
+        if (settled || this.cancelled) return;
+        if (this.s.record && ['network', 'denied', 'unsupported', 'error'].includes(r.status)) {
+          this.manualReplies = true;
+          this.set({ phase: 'manual', interim: '' });
+          return;
+        }
+        fin(r);
+      };
+      this.deps.recognizer.listen({
+        lang: this.bcp47,
+        continuous,
+        maxMs: continuous ? 60000 : 8000,
+        silenceMs: continuous ? 2500 : 1200,
+        onInterim: (text) => { if (!settled && !this.cancelled) this.set({ interim: text }); },
+      }).then(received, () => received({ status: 'error', transcript: '', confidence: -1 }));
     }).then((r) => {
       this.guard();
-      this.set({ interim: '', transcript: r.transcript || this.s.transcript, lastConfidence: r.confidence });
+      this.set({ phase: 'thinking', expect: 'none', interim: '', transcript: r.transcript || this.s.transcript, lastConfidence: r.confidence });
       return r;
     });
   }
@@ -149,9 +163,14 @@ export class VisitFlow {
 
   cancel() {
     this.cancelled = true;
+    this.retryResolver?.();
     this.deps.synth.cancel();
     this.deps.recognizer.abort();
     this.tapResolver?.({ status: 'aborted', transcript: '', confidence: -1 });
+  }
+
+  retrySave() {
+    this.retryResolver?.();
   }
 
   submitFallback(input: FallbackInput) {
@@ -186,7 +205,7 @@ export class VisitFlow {
         const tooUnsure = r.confidence >= 0 && r.confidence < VERY_LOW_CONFIDENCE;
         if (r.status === 'ok' && r.transcript.trim() && !tooUnsure) {
           this.set({ phase: 'thinking' });
-          let candidate = extract(r.transcript, r.confidence >= 0 ? r.confidence : 1);
+          let candidate = extract(r.transcript, r.confidence);
           if (this.deps.enrichRecord && (!candidate.category.value || !candidate.symptoms.length || !candidate.name.value)) {
             candidate = await this.deps.enrichRecord(r.transcript, candidate);
           }
@@ -222,7 +241,7 @@ export class VisitFlow {
       } else if (rec.name.confidence < 0.7) {
         await this.say(t.confirmName(rec.name.value));
         const yn = classifyYesNo((await this.listen('yesno')).transcript);
-        if (yn.intent === 'no') {
+        if (yn.intent !== 'yes') {
           await this.say(t.askName);
           const nm = parseNameAnswer((await this.listen('name')).transcript);
           rec = { ...rec, name: { value: nm, confidence: nm ? 0.9 : 0 } };
@@ -246,7 +265,7 @@ export class VisitFlow {
         let correction = '';
         if (yn.intent === 'no') {
           if (yn.remainder.trim()) {
-            const res = applyCorrection(rec, yn.remainder);
+            const res = applyCorrection(rec, r.transcript);
             if (res.changed.length) {
               rec = res.record;
               this.set({ record: rec });
@@ -314,7 +333,23 @@ export class VisitFlow {
     const flags = evaluateDanger(rec);
     const outcome: Outcome = flags.length ? 'referral' : hasChecklist(rec.category.value) ? 'nomatch' : 'nochecklist';
     const final: VisitRecord = { ...rec, followUp: flags.length ? t.referFollowUp : rec.followUp };
-    this.deps.onSave(final, flags);
+    const captureError = this.s.error;
+    for (;;) {
+      this.guard();
+      this.set({ phase: 'saving', expect: 'none', record: final, assistant: '', error: captureError });
+      try {
+        await this.deps.onSave(final, flags);
+        break;
+      } catch {
+        this.guard();
+        await new Promise<void>((resolve) => {
+          this.retryResolver = resolve;
+          this.set({ phase: 'unsaved', error: t.saveFailed });
+        });
+        this.retryResolver = null;
+      }
+    }
+    this.guard();
     this.set({ record: final, flags, outcome });
     const reasons = [...new Set(displaySymptoms(flags.map((f) => f.symptom)))].map((s) => t.symptoms[s]).join(', ');
     const msg = outcome === 'referral' ? t.referral(reasons) : outcome === 'nomatch' ? t.savedNoMatch : t.savedNoChecklist;

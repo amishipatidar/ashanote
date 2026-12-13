@@ -250,3 +250,76 @@ describe('honest recognition feedback', () => {
     if (detailMessage) expect(synth.spoken).not.toContain(STRINGS.en.noiseRetry);
   });
 });
+
+describe('recoverable visits', () => {
+  const note = 'name Kamla, 5 months pregnant, age 28 years, fever';
+
+  it.each(['yes, but age 30 years', 'haan lekin umar tees saal hai', 'हाँ लेकिन उम्र तीस साल है'])(
+    'reads the changed age back before saving for %s', async (transcript) => {
+      const { saved, spoken } = await runFlow([{ transcript: note }, { transcript }, { transcript: 'yes' }]);
+      expect(saved?.rec.ageYears).toBe(30);
+      expect(spoken.filter(s => s.includes(STRINGS.en.sahiHai))).toHaveLength(2);
+      expect(spoken.find(s => s.includes('30'))).toContain(STRINGS.en.sahiHai);
+    },
+  );
+
+  it('never saves an unrecognised qualification as an affirmative', async () => {
+    const { saved } = await runFlow([{ transcript: note },
+      ...Array.from({ length: 4 }, () => ({ transcript: 'yes but something is wrong' }))]);
+    expect(saved).toBeNull();
+  });
+
+  it.each(['yes but no fever', 'no fever'])('preserves negation in %s', async (transcript) => {
+    const { saved } = await runFlow([{ transcript: note }, { transcript }, { transcript: 'yes' }]);
+    expect(saved).not.toBeNull();
+    expect(saved!.rec.symptoms).not.toContain('fever');
+  });
+
+  it('confirms a flag when the recognizer supplies no confidence', async () => {
+    const { spoken, saved } = await runFlow([{ transcript: 'name Meena, 8 months pregnant, bleeding', confidence: -1 },
+      { transcript: 'yes' }, { transcript: 'no' }]);
+    expect(spoken).toContain(STRINGS.en.confirmSymptom(STRINGS.en.symptoms.bleeding));
+    expect(saved?.flags).toEqual([]);
+  });
+
+  it('keeps a live draft and completes follow-ups by text after a network error', async () => {
+    const recognizer = new ScriptedRecognizer([{ transcript: note }, { status: 'network' }]);
+    const listen = vi.spyOn(recognizer, 'listen');
+    const onSave = vi.fn();
+    const replies = ['yes but age 30 years', 'yes'];
+    const flow = new VisitFlow({
+      recognizer, synth: new SilentSynth(), lang: 'en', onSave,
+      onChange(state) {
+        if (state.phase === 'manual' && replies.length) flow.tap(replies.shift()!);
+      },
+    });
+    await flow.run();
+    expect(listen).toHaveBeenCalledTimes(2);
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(flow.state.record?.ageYears).toBe(30);
+    expect(flow.state.phase).toBe('done');
+  });
+
+  it('allows one retry of a failed save without another dictation or duplicate success', async () => {
+    const onSave = vi.fn().mockRejectedValueOnce(new Error('quota')).mockResolvedValue(undefined);
+    const synth = new SilentSynth();
+    const flow = new VisitFlow({
+      recognizer: new ScriptedRecognizer([{ transcript: note }, { transcript: 'yes' }]),
+      synth, lang: 'en', onSave,
+      onChange(state) {
+        if (state.phase !== 'unsaved') return;
+        expect(state.error).toBe(STRINGS.en.saveFailed);
+        expect(state.outcome).toBeNull();
+        expect(state.record?.ageYears).toBe(28);
+        expect(synth.spoken).not.toContain(STRINGS.en.savedNoMatch);
+        flow.retrySave();
+        flow.retrySave();
+      },
+    });
+    await flow.run();
+    expect(flow.state.phase).toBe('done');
+    expect(onSave).toHaveBeenCalledTimes(2);
+    expect(onSave.mock.calls[0]).toEqual(onSave.mock.calls[1]);
+    expect(synth.spoken.filter(s => s === STRINGS.en.savedNoMatch)).toHaveLength(1);
+  });
+});
