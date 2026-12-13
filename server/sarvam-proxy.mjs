@@ -48,17 +48,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       res.end();
       return;
     }
-    if (req.method === 'GET' && req.url === '/health') {
+    if (req.method === 'GET' && (req.url === '/health' || req.url === '/api/health')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true, keySet: Boolean(process.env.SARVAM_API_KEY) }));
       return;
     }
-    if (req.method === 'POST' && req.url === '/api/stt') {
+    if (req.method === 'POST' && req.url?.startsWith('/api/stt')) {
       try {
         const chunks = [];
         for await (const c of req) chunks.push(c);
         const buf = Buffer.concat(chunks);
-        const out = await transcribeWithSarvam(buf, 'audio.wav');
+        const mime = (req.headers['content-type'] || 'audio/webm').split(';')[0].trim();
+        const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : mime.includes('wav') ? 'wav' : 'webm';
+        const out = await transcribeWithSarvam(buf, `audio.${ext}`, { mime, model: 'saaras:v4', mode: 'codemix' });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(out));
       } catch (err) {

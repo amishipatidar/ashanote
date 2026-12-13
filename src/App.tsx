@@ -7,6 +7,7 @@ import { DEMO_SCENARIOS, DemoRecognizer, demoScenarioForLang } from './speech/de
 import { useMicLevel } from './speech/micLevel';
 import { BrowserSynth } from './speech/synth';
 import { isBraveBrowser, isLiveSpeechSupported, WebSpeechRecognizer } from './speech/webSpeech';
+import { isSarvamProxyReady, SarvamRecognizer } from './speech/sarvam';
 import { downloadText, visitsToCsv, visitsToRchJson } from './store/export';
 import { clearVisits, loadVisits, newId, persistVisits, sortVisits, type SavedVisit } from './store/visits';
 import { hasChecklist, SOURCES } from './safety/dangerRules';
@@ -20,6 +21,7 @@ interface Settings {
   scenarioId: string;
   theme: 'light' | 'dark' | 'system';
   geminiKey?: string;
+  useSarvam?: boolean;
 }
 
 const SETTINGS_KEY = 'ashanote:settings:v1';
@@ -47,16 +49,23 @@ export default function App() {
   const [visitFilter, setVisitFilter] = useState<'all' | 'flagged'>('all');
   const [customText, setCustomText] = useState('');
   const [brave, setBrave] = useState(false);
+  const [sarvamReady, setSarvamReady] = useState(false);
   const [page, setPage] = useState<'home' | 'visits'>('home');
   const flowRef = useRef<VisitFlow | null>(null);
   const t = STRINGS[settings.lang];
   const liveSupported = useMemo(isLiveSpeechSupported, []);
+  const sarvamActive = sarvamReady && (settings.useSarvam ?? true);
 
   useEffect(() => {
-    void isBraveBrowser().then((yes) => {
-      if (!yes) return;
-      setBrave(true);
-      setSettings((s) => (s.demo ? s : { ...s, demo: true }));
+    void Promise.all([isSarvamProxyReady(), isBraveBrowser()]).then(([sarvamOk, isBrave]) => {
+      setSarvamReady(sarvamOk);
+      if (isBrave) {
+        setBrave(true);
+        if (!sarvamOk) setSettings((s) => (s.demo ? s : { ...s, demo: true }));
+      }
+      if (sarvamOk) {
+        setSettings((s) => (s.useSarvam === undefined ? { ...s, useSarvam: true, demo: false } : s));
+      }
     });
   }, []);
 
@@ -83,7 +92,11 @@ export default function App() {
         ? { id: 'custom', title: 'Custom', description: '', steps: [{ text: overrideText.trim() }], waitAfterSteps: true }
         : demoScenarioForLang(settings.scenarioId, settings.lang);
       const flow = new VisitFlow({
-        recognizer: settings.demo ? new DemoRecognizer(scenario, STRINGS[settings.lang].yes, STRINGS[settings.lang].no) : new WebSpeechRecognizer(),
+        recognizer: settings.demo
+          ? new DemoRecognizer(scenario, STRINGS[settings.lang].yes, STRINGS[settings.lang].no)
+          : sarvamActive
+            ? new SarvamRecognizer()
+            : new WebSpeechRecognizer(),
         synth: new BrowserSynth(),
         lang: settings.lang,
         onChange: setFlowState,
@@ -97,7 +110,7 @@ export default function App() {
       setFlowState({ ...initialFlowState });
       void flow.run();
     },
-    [settings],
+    [settings, sarvamActive],
   );
 
   const closeFlow = useCallback(() => {
@@ -372,6 +385,23 @@ export default function App() {
                 </div>
               </section>
             )}
+            <section>
+              <label className="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50 p-3.5">
+                <div>
+                  <div className="text-sm font-medium text-neutral-900">Sarvam AI (saaras:v4)</div>
+                  <div className="text-[11px] text-neutral-500">
+                    {sarvamReady ? 'Local proxy connected (key kept server-side)' : 'Proxy not running — using browser speech'}
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-neutral-900"
+                  disabled={!sarvamReady}
+                  checked={sarvamActive}
+                  onChange={(e) => setSettings((s) => ({ ...s, useSarvam: e.target.checked }))}
+                />
+              </label>
+            </section>
             <section>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">AI extraction fallback (optional)</h3>
               <input
