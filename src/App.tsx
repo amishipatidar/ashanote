@@ -115,7 +115,7 @@ export default function App() {
           : sarvamActive
             ? new SarvamRecognizer()
             : new WebSpeechRecognizer(),
-        synth: new BrowserSynth(),
+        synth: new BrowserSynth(false, sarvamActive),
         lang: settings.lang,
         onChange: setFlowState,
         onSave: async (record, flags) => {
