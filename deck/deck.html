@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>AshaNote - Scaler x Wispr Finale Deck</title>
+<title>AshaNote - Finale Pitch Deck</title>
 <style>
   @page {
     size: 1280px 720px;
@@ -14,17 +14,17 @@
     padding: 0;
   }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #f5f5f3;
-    color: #18181b;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #faf9f6;
+    color: #1c1917;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
   .slide {
     width: 1280px;
     height: 720px;
-    padding: 54px 68px;
-    background: #fafaf8;
+    padding: 52px 72px 44px;
+    background: #faf9f6;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -32,489 +32,639 @@
     page-break-after: always;
     overflow: hidden;
   }
-  .slide.dark {
-    background: #141218;
-    color: #f4f4f5;
+  .slide.cover {
+    background: #132a27;
+    color: #faf9f6;
   }
-  .topbar {
+  .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e7e5e4;
+  }
+  .slide.cover .header {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: #6b7280;
-    font-weight: 600;
+    color: #0f766e;
   }
-  .slide.dark .topbar {
-    color: #a1a1aa;
+  .slide.cover .kicker {
+    color: #5eead4;
   }
-  .pill {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 999px;
+  .weight-tag {
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    background: #ede9fe;
-    color: #5b21b6;
+    color: #57534e;
+    background: #f0efeb;
+    padding: 4px 10px;
+    border-radius: 4px;
   }
-  .slide.dark .pill {
-    background: #2e1065;
-    color: #ddd6fe;
+  .slide.cover .weight-tag {
+    background: rgba(255, 255, 255, 0.1);
+    color: #d6d3d1;
   }
-  h1 {
-    font-size: 56px;
-    line-height: 1.08;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    margin-bottom: 18px;
-  }
-  h2 {
-    font-size: 36px;
-    line-height: 1.15;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 24px;
-  }
-  .subtitle {
-    font-size: 22px;
-    line-height: 1.45;
-    color: #52525b;
-    max-width: 820px;
-  }
-  .slide.dark .subtitle {
-    color: #d4d4d8;
-  }
-  .content {
+  .body {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    padding: 18px 0;
   }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-  }
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  .grid-4 {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-  }
-  .card {
-    background: #ffffff;
-    border: 1px solid #e4e4e7;
-    border-radius: 14px;
-    padding: 24px 26px;
-  }
-  .card.accent {
-    background: #f5f3ff;
-    border-color: #ddd6fe;
-  }
-  .card.warn {
-    background: #fef2f2;
-    border-color: #fecaca;
-  }
-  .card h3 {
-    font-size: 18px;
+  h1 {
+    font-size: 62px;
+    line-height: 1.05;
     font-weight: 700;
-    margin-bottom: 10px;
-    color: #18181b;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
   }
-  .card p, .card li {
-    font-size: 16px;
-    line-height: 1.5;
-    color: #3f3f46;
-  }
-  .card ul {
-    padding-left: 18px;
-  }
-  .card li {
-    margin-bottom: 6px;
-  }
-  .stat {
-    font-size: 40px;
+  h2 {
+    font-size: 33px;
+    line-height: 1.18;
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: #5b21b6;
-    margin-bottom: 6px;
+    color: #1c1917;
+    margin-bottom: 24px;
+    max-width: 980px;
   }
-  .step-num {
-    font-size: 13px;
+  .lead {
+    font-size: 22px;
+    line-height: 1.48;
+    color: #d6d3d1;
+    max-width: 780px;
+    font-weight: 400;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 44px;
+    align-items: start;
+  }
+  .split-narrow {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 44px;
+    align-items: start;
+  }
+  .big-number {
+    font-size: 64px;
     font-weight: 700;
-    color: #6d28d9;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #0f766e;
+    margin-bottom: 10px;
+  }
+  .big-label {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1c1917;
     margin-bottom: 8px;
+  }
+  .muted {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #57534e;
+  }
+  .panel {
+    background: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 10px;
+    padding: 22px 26px;
+  }
+  .panel.teal {
+    background: #f0fdfa;
+    border-color: #99f6e4;
+  }
+  .panel h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1c1917;
+    margin-bottom: 12px;
+  }
+  .list {
+    list-style: none;
+  }
+  .list li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15.5px;
+    line-height: 1.52;
+    color: #292524;
+    margin-bottom: 10px;
+  }
+  .list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0f766e;
+  }
+  .list li:last-child {
+    margin-bottom: 0;
+  }
+  .callout {
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: #f5f5f4;
+    border-left: 3px solid #0f766e;
+    font-size: 15px;
+    line-height: 1.48;
+    color: #292524;
   }
   table {
     width: 100%;
     border-collapse: collapse;
     background: #ffffff;
-    border: 1px solid #e4e4e7;
-    border-radius: 14px;
+    border: 1px solid #e7e5e4;
+    border-radius: 10px;
     overflow: hidden;
   }
   th, td {
     text-align: left;
-    padding: 15px 18px;
-    border-bottom: 1px solid #e4e4e7;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e7e5e4;
     font-size: 15px;
     line-height: 1.45;
     vertical-align: top;
   }
   th {
-    background: #f4f4f5;
+    background: #f5f5f4;
+    font-size: 12px;
     font-weight: 700;
-    font-size: 13px;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #52525b;
+    letter-spacing: 0.06em;
+    color: #57534e;
   }
   tr:last-child td {
     border-bottom: none;
+  }
+  .flow-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .flow-box {
+    background: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-top: 3px solid #0f766e;
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .flow-box.alert {
+    border-top-color: #b91C1C;
+    background: #fef2f2;
+  }
+  .flow-step {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f766e;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .flow-box.alert .flow-step {
+    color: #b91c1c;
+  }
+  .flow-box h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .flow-box p {
+    font-size: 14.5px;
+    line-height: 1.48;
+    color: #44403c;
+  }
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .metric-box {
+    background: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .metric-val {
+    font-size: 32px;
+    font-weight: 700;
+    color: #0f766e;
+    margin-bottom: 4px;
+  }
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .phase-box {
+    background: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .phase-box.highlight {
+    background: #f0fdfa;
+    border-color: #5eead4;
+  }
+  .phase-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0f766e;
+    margin-bottom: 10px;
+  }
+  .phase-box h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 28px;
+    margin-top: 34px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 14.5px;
+    color: #a8a29e;
+  }
+  .cover-meta strong {
+    display: block;
+    color: #faf9f6;
+    font-size: 15.5px;
+    margin-bottom: 2px;
   }
   .footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 13px;
-    color: #71717a;
-    border-top: 1px solid #e4e4e7;
-    padding-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e7e5e4;
+    font-size: 12.5px;
+    color: #78716c;
   }
-  .slide.dark .footer {
-    border-top-color: #27272a;
-    color: #a1a1aa;
-  }
-  .note-box {
-    margin-top: 18px;
-    padding: 14px 18px;
-    border-radius: 10px;
-    background: #f4f4f5;
-    border-left: 4px solid #6d28d9;
-    font-size: 15px;
-    line-height: 1.45;
-    color: #27272a;
-  }
-  .tag-row {
-    display: flex;
-    gap: 10px;
-    margin-top: 28px;
-    flex-wrap: wrap;
-  }
-  .tag {
-    padding: 8px 14px;
-    border-radius: 8px;
-    background: #27272a;
-    color: #e4e4e7;
-    font-size: 14px;
-    font-weight: 500;
+  .slide.cover .footer {
+    border-top-color: rgba(255, 255, 255, 0.14);
+    color: #a8a29e;
   }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13.5px;
-    background: #f4f4f5;
-    padding: 2px 6px;
+    font-size: 13px;
+    background: #f5f5f4;
+    padding: 2px 5px;
     border-radius: 4px;
-    color: #4c1d95;
+    color: #0f766e;
   }
 </style>
 </head>
 <body>
 
-<!-- SLIDE 1: TITLE -->
-<section class="slide dark">
-  <div class="topbar">
-    <span>Scaler x Wispr · India Runs on Voice</span>
-    <span class="pill">Finale · 13 Dec 2026</span>
+<!-- SLIDE 1: COVER -->
+<section class="slide cover">
+  <div class="header">
+    <span class="kicker">Scaler x Wispr · India Runs on Voice</span>
+    <span class="weight-tag">Finale · 13 Dec 2026</span>
   </div>
-  <div class="content">
+  <div class="body">
     <h1>AshaNote</h1>
-    <p class="subtitle">
-      Voice-first home-visit recorder and deterministic danger-sign checker for India's ASHA workers.
-      No typing required. Built for Hindi, English, Marathi, and Tamil.
+    <p class="lead">
+      A voice-first home-visit recorder and danger-sign checker for India's ASHA workers.
+      Speak naturally in Hindi, English, Marathi, or Tamil, with zero typing required.
     </p>
-    <div class="tag-row">
-      <span class="tag">Sarvam STT (saaras:v3) + TTS (bulbul:v3)</span>
-      <span class="tag">Local NHM Checklist Rules</span>
-      <span class="tag">Exports RCH-style JSON &amp; CSV</span>
-      <span class="tag">Mobile &amp; Desktop Web</span>
+    <div class="cover-meta">
+      <div><strong>Speech Layer</strong>Sarvam STT &amp; TTS + Web Speech fallback</div>
+      <div><strong>Safety Layer</strong>Local MoHFW checklists (MCP, HBNC, IMNCI)</div>
+      <div><strong>Output</strong>RCH-style JSON &amp; CSV on-device</div>
     </div>
   </div>
   <div class="footer">
     <span>github.com/amishipatidar/ashanote</span>
-    <span>1 / 8</span>
+    <span>1 / 9</span>
   </div>
 </section>
 
 <!-- SLIDE 2: PROBLEM & EVIDENCE (25%) -->
 <section class="slide">
-  <div class="topbar">
-    <span>Problem &amp; Opportunity (25%)</span>
-    <span class="pill">User &amp; Pain Point</span>
+  <div class="header">
+    <span class="kicker">Problem &amp; Market Opportunity</span>
+    <span class="weight-tag">Jury Weight: 25%</span>
   </div>
-  <div class="content">
-    <h2>ASHA workers lose hours to paper registers and risk missing danger signs</h2>
-    <div class="grid-3">
-      <div class="card">
-        <div class="stat">~9.83L</div>
-        <h3>Exact Target User</h3>
-        <p>9.83 lakh ASHAs in position across India (NHSRC Annual ASHA Update 2020-21; about 10 lakh), doing daily maternal, newborn, and child home visits.</p>
+  <div class="body">
+    <h2>Frontline ASHA workers spend hours on paper registers while subtle danger signs risk being missed</h2>
+    <div class="split-narrow">
+      <div class="panel teal">
+        <div class="big-number">9.83L</div>
+        <div class="big-label">ASHAs in position across India</div>
+        <p class="muted">
+          Source: NHSRC Annual ASHA Update 2020-21 (about 10 lakh workers). Each ASHA conducts daily home visits for pregnant women, newborns, and young children.
+        </p>
       </div>
-      <div class="card">
-        <h3>The Daily Pain</h3>
-        <ul>
-          <li>Hands are busy during home visits; typing on small screens is slow.</li>
-          <li>Paper MCP cards and HBNC registers must be copied into RCH/ANMOL portals later.</li>
-          <li>Subtle danger signs can be missed in noisy homes.</li>
+      <div>
+        <div class="panel" style="margin-bottom: 16px;">
+          <h3>What goes wrong on a home visit today</h3>
+          <ul class="list">
+            <li><strong>Double work every day:</strong> ASHAs jot notes on paper MCP cards and HBNC registers during visits, then manually re-enter data into RCH/ANMOL portals later.</li>
+            <li><strong>Typing does not fit the job:</strong> Hands are busy checking the mother or baby; typing on small phone screens slows down care.</li>
+            <li><strong>Missed red flags:</strong> In noisy homes, early warning signs like severe headache in pregnancy or newborn lethargy can be overlooked.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <strong>Evidence honesty:</strong> Danger-sign rules come from official MoHFW checklists (MCP Card 2018, HBNC 2014, IMNCI). Direct field interviews with ASHAs are our Week 1 step post-hackathon.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Clear user: rural and semi-urban ASHA workers</span>
+    <span>2 / 9</span>
+  </div>
+</section>
+
+<!-- SLIDE 3: MARKET & WHO PAYS (25%) -->
+<section class="slide">
+  <div class="header">
+    <span class="kicker">Problem &amp; Market Opportunity</span>
+    <span class="weight-tag">Jury Weight: 25%</span>
+  </div>
+  <div class="body">
+    <h2>State health missions and NGOs are the buyers; we start with grant-funded pilots</h2>
+    <div class="split">
+      <div class="panel">
+        <h3>Who pays (B2G and NGOs)</h3>
+        <ul class="list">
+          <li><strong>The ASHA never pays:</strong> Workers earn modest honoraria and will not pay for software out of pocket.</li>
+          <li><strong>Institutional buyers:</strong> State Health Missions (NHM) and health NGOs running ASHA training and supervision programs.</li>
+          <li><strong>Entry strategy:</strong> Government procurement is slow (12+ months), so initial deployments target NGO- or grant-funded block pilots.</li>
         </ul>
       </div>
-      <div class="card">
-        <h3>Evidence Status (Honest)</h3>
-        <ul>
-          <li>Grounded in official NHM checklists: MCP Card, HBNC Guidelines, IMNCI.</li>
-          <li>Not yet validated in field interviews with ASHAs; field testing is Phase 1 post-hackathon.</li>
+      <div class="panel teal">
+        <h3>Bottom-up market sizing (assumptions)</h3>
+        <ul class="list">
+          <li><strong>Total worker base:</strong> About 10 lakh ASHAs (9.83 lakh in 2020-21).</li>
+          <li><strong>3-year reach assumption:</strong> 5% of ASHAs (50,000 workers).</li>
+          <li><strong>Pricing assumption:</strong> Rs 300 per worker per year (covers cloud speech API cost and hosting).</li>
+          <li><strong>Estimated pilot market:</strong> Rs 1.5 crore per year at 5% reach (assumption to validate in pilot).</li>
         </ul>
       </div>
+    </div>
+    <div class="callout">
+      We treat every sizing number above as an explicit assumption to validate during our first block pilot, not a forecast.
     </div>
   </div>
   <div class="footer">
     <span>Source: NHSRC Annual ASHA Update 2020-21</span>
-    <span>2 / 8</span>
-  </div>
-</section>
-
-<!-- SLIDE 3: MARKET OPPORTUNITY (25%) -->
-<section class="slide">
-  <div class="topbar">
-    <span>Problem &amp; Opportunity (25%)</span>
-    <span class="pill">Market Sizing</span>
-  </div>
-  <div class="content">
-    <h2>B2G and NGO market: bottom-up sizing and realistic entry</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Who Pays</h3>
-        <ul>
-          <li><strong>Primary buyers:</strong> State Health Missions (NHM) and NGOs running community health programs.</li>
-          <li><strong>Not the user:</strong> ASHAs never pay out of pocket.</li>
-          <li><strong>First deployments:</strong> NGO-funded or grant-funded block pilots, since state government procurement is slow.</li>
-        </ul>
-      </div>
-      <div class="card accent">
-        <h3>Annual Market Sizing (Assumptions)</h3>
-        <ul>
-          <li><strong>Workers:</strong> ~10 lakh ASHAs (9.83 lakh in 2020-21).</li>
-          <li><strong>3-year reach assumption:</strong> 5% (50,000 workers).</li>
-          <li><strong>Price assumption:</strong> Rs 300 / worker / year (covers Sarvam speech API + hosting).</li>
-          <li><strong>Addressable pilot market:</strong> Rs 1.5 crore / year at 5% reach (to be validated).</li>
-        </ul>
-      </div>
-    </div>
-    <div class="note-box">
-      Reality check: Government procurement takes 12+ months. Our entry path is 1 NGO or district-backed pilot first to prove time saved and danger signs caught.
-    </div>
-  </div>
-  <div class="footer">
-    <span>Assumptions shown transparently for validation</span>
-    <span>3 / 8</span>
+    <span>3 / 9</span>
   </div>
 </section>
 
 <!-- SLIDE 4: COMPETITIVE EDGE & ADOPTION (25%) -->
 <section class="slide">
-  <div class="topbar">
-    <span>Competitive Edge &amp; Adoption (25%)</span>
-    <span class="pill">Why AshaNote Wins</span>
+  <div class="header">
+    <span class="kicker">Competitive Edge &amp; Adoption Potential</span>
+    <span class="weight-tag">Jury Weight: 25%</span>
   </div>
-  <div class="content">
-    <h2>Why voice + deterministic rules beat paper, ANMOL, and generic chatbots</h2>
+  <div class="body">
+    <h2>Why voice + local clinical checklists beat paper registers and generic LLM chatbots</h2>
     <table>
       <thead>
         <tr>
-          <th style="width: 24%;">Alternative</th>
-          <th style="width: 38%;">How It Works Today</th>
-          <th style="width: 38%;">AshaNote Advantage</th>
+          <th style="width: 24%;">How it is solved today</th>
+          <th style="width: 38%;">Limitation</th>
+          <th style="width: 38%;">How AshaNote wins</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong>Paper + ANMOL / RCH</strong></td>
-          <td>Write on paper during visit, manually enter into portal later at home.</td>
+          <td>Requires writing on paper during the visit and typing again later at night.</td>
           <td>Speak once during the visit; exports CSV and RCH-style JSON immediately.</td>
         </tr>
         <tr>
-          <td><strong>Generic LLM Chatbots</strong></td>
-          <td>Unconstrained text generation; can hallucinate diagnoses or miss Indian checklist rules.</td>
-          <td>Never diagnoses. Local deterministic rules check MCP/HBNC/IMNCI danger signs.</td>
+          <td><strong>Generic Voice / LLM Apps</strong></td>
+          <td>Can hallucinate medical advice, struggle with Hinglish symptoms, and lack checklist traceability.</td>
+          <td>Never diagnoses. Deterministic rules map symptoms to official MoHFW checklists with an auditable rule trace.</td>
         </tr>
         <tr>
-          <td><strong>Hard to Copy (Moat)</strong></td>
-          <td colspan="2">Code-mixed Hinglish frontline NLU + verified NHM danger-sign rule trace + local-first RCH field mapping + multi-language voice confirmation.</td>
+          <td><strong>What makes it hard to copy</strong></td>
+          <td colspan="2">Code-mixed Hinglish frontline NLU + verified MCP/HBNC/IMNCI rule engine + local-first RCH field mapping + spoken confirmation in Indian languages.</td>
         </tr>
       </tbody>
     </table>
-    <div class="note-box">
-      <strong>Adoption plan:</strong> Start with 1 block pilot of 30 ASHAs via an NGO/PHC partner, measure visit recording time and referral accuracy, then expand block by block.
+    <div class="callout">
+      <strong>Realistic adoption path:</strong> Start with 1 NGO/PHC block pilot of <strong>30 ASHAs</strong>, measure time saved per visit and referral accuracy, then scale district by district.
     </div>
   </div>
   <div class="footer">
-    <span>Realistic adoption starts at the block/NGO level</span>
-    <span>4 / 8</span>
+    <span>Built for workflow fit and clinical safety, not chat</span>
+    <span>4 / 9</span>
   </div>
 </section>
 
 <!-- SLIDE 5: END-TO-END VOICE FLOW (25%) -->
 <section class="slide">
-  <div class="topbar">
-    <span>Technical Depth &amp; Relevance (25%)</span>
-    <span class="pill">End-to-End Voice Loop</span>
+  <div class="header">
+    <span class="kicker">Technical Depth &amp; Relevance</span>
+    <span class="weight-tag">Jury Weight: 25%</span>
   </div>
-  <div class="content">
-    <h2>One spoken interaction completes the visit from capture to referral</h2>
-    <div class="grid-4">
-      <div class="card">
-        <div class="step-num">Step 01</div>
-        <h3>Speak Naturally</h3>
+  <div class="body">
+    <h2>How a full home visit is completed by voice, end to end</h2>
+    <div class="flow-row">
+      <div class="flow-box">
+        <div class="flow-step">1. Speak freely</div>
+        <h3>Capture in 4 languages</h3>
         <p>Tap mic on mobile or desktop. Speak off-script in Hindi, English, Hinglish, Marathi, or Tamil.</p>
       </div>
-      <div class="card">
-        <div class="step-num">Step 02</div>
-        <h3>Extract &amp; Confirm</h3>
-        <p>Custom NLU extracts name, category, month/age, and symptoms; supports voice corrections and tap fallback.</p>
+      <div class="flow-box">
+        <div class="flow-step">2. Extract &amp; confirm</div>
+        <h3>Structured NLU</h3>
+        <p>Extracts name, patient group, month/age, and symptoms. Handles live voice corrections and tap fallback.</p>
       </div>
-      <div class="card warn">
-        <div class="step-num">Step 03</div>
-        <h3>Flag Danger Signs</h3>
-        <p>Local rule engine maps symptoms to MCP/HBNC/IMNCI danger signs and speaks urgent referral prompts back.</p>
+      <div class="flow-box alert">
+        <div class="flow-step">3. Danger check</div>
+        <h3>Local safety rules</h3>
+        <p>Checks MCP, HBNC, and IMNCI checklists locally and speaks urgent referral alerts back to the worker.</p>
       </div>
-      <div class="card accent">
-        <div class="step-num">Step 04</div>
-        <h3>Save &amp; Export</h3>
-        <p>Saved on-device with transcript, rule trace, local referral status toggle, CSV, and RCH-style JSON.</p>
+      <div class="flow-box">
+        <div class="flow-step">4. Save &amp; export</div>
+        <h3>Visit record + trace</h3>
+        <p>Stores visit on-device with transcript, rule trace, local referral status toggle, CSV, and RCH JSON.</p>
       </div>
+    </div>
+    <div class="callout">
+      No typing required: if noisy audio causes 2 listening retries, the interface smoothly offers large tap-to-choose buttons.
     </div>
   </div>
   <div class="footer">
-    <span>No typing required; tap buttons available as fallback</span>
-    <span>5 / 8</span>
+    <span>Live mobile &amp; desktop web app</span>
+    <span>5 / 9</span>
   </div>
 </section>
 
 <!-- SLIDE 6: TECHNICAL DEPTH (25%) -->
 <section class="slide">
-  <div class="topbar">
-    <span>Technical Depth &amp; Relevance (25%)</span>
-    <span class="pill">What We Built Ourselves</span>
+  <div class="header">
+    <span class="kicker">Technical Depth &amp; Relevance</span>
+    <span class="weight-tag">Jury Weight: 25%</span>
   </div>
-  <div class="content">
-    <h2>Architecture: Sarvam speech APIs + custom NLU + deterministic safety</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>What We Built on Top of APIs</h3>
-        <ul>
-          <li><strong>Thin Server Proxy (<code>server/sarvam-proxy.mjs</code>):</strong> Holds <code>SARVAM_API_KEY</code> server-side; proxies <code>saaras:v3</code> STT and <code>bulbul:v3</code> TTS.</li>
-          <li><strong>Off-Script NLU (<code>src/nlu/</code>):</strong> Handles out-of-order Hinglish, negation, false-positive guards (e.g. "BP normal"), and live corrections.</li>
-          <li><strong>Safety Layer (<code>src/safety/dangerRules.ts</code>):</strong> Deterministic checklist matching with full rule trace. Optional Gemini fallback is off by default.</li>
+  <div class="body">
+    <h2>What we built ourselves on top of Sarvam speech APIs</h2>
+    <div class="split">
+      <div class="panel">
+        <h3>Custom engineering (not a chatbot wrapper)</h3>
+        <ul class="list">
+          <li><strong>Thin Node Proxy (<code>server/sarvam-proxy.mjs</code>):</strong> Keeps <code>SARVAM_API_KEY</code> off the browser and proxies <code>saaras:v3</code> STT and <code>bulbul:v3</code> TTS (with Web Speech fallback).</li>
+          <li><strong>Off-Script NLU (<code>src/nlu/</code>):</strong> Parses out-of-order Hinglish, negations, false-positive guards (like "BP normal"), and corrections ("actually month 8").</li>
+          <li><strong>Deterministic Safety (<code>src/safety/dangerRules.ts</code>):</strong> Local checklist rules with full rule trace. Optional Gemini fallback is off by default.</li>
         </ul>
       </div>
-      <div class="card accent">
-        <h3>Verified Engineering Quality</h3>
-        <div class="stat">38 / 38</div>
-        <p style="margin-bottom: 14px;">Unit and dialog-flow tests passing (Vitest) covering NLU, safety rules, dialog state, and RCH export.</p>
-        <div class="stat">45 / 45</div>
-        <p>Parser eval cases passing (including 15 off-script cases). Separate <code>eval/independent.json</code> harness ready for external user sentences.</p>
+      <div>
+        <div class="panel teal">
+          <h3>Verified with automated tests</h3>
+          <p class="muted">We test our NLU, dialog flow, danger rules, and RCH export after every change.</p>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-val">38 / 38</div>
+              <div class="muted">Unit &amp; dialog flow tests passing (Vitest)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">45 / 45</div>
+              <div class="muted">Parser eval cases (15 off-script)</div>
+            </div>
+          </div>
+          <p class="muted" style="margin-top: 14px;">
+            Separate <code>eval/independent.json</code> harness is built so field recordings are never mixed with self-authored tests.
+          </p>
+        </div>
       </div>
     </div>
   </div>
   <div class="footer">
-    <span>Zero LLM hallucination on clinical danger flags</span>
-    <span>6 / 8</span>
+    <span>Deterministic clinical safety; zero LLM diagnosis</span>
+    <span>6 / 9</span>
   </div>
 </section>
 
 <!-- SLIDE 7: RISKS, FALLBACKS & UNKNOWNS (25%) -->
 <section class="slide">
-  <div class="topbar">
-    <span>Risks &amp; Challenges (25%)</span>
-    <span class="pill">Honest Assessment</span>
+  <div class="header">
+    <span class="kicker">Risks &amp; Challenges</span>
+    <span class="weight-tag">Jury Weight: 25%</span>
   </div>
-  <div class="content">
+  <div class="body">
     <h2>Key risks, concrete fallbacks, and what we do not know yet</h2>
     <table>
       <thead>
         <tr>
-          <th style="width: 24%;">Risk</th>
-          <th style="width: 38%;">Impact</th>
-          <th style="width: 38%;">Fallback / Mitigation</th>
+          <th style="width: 22%;">Risk</th>
+          <th style="width: 39%;">Why it matters</th>
+          <th style="width: 39%;">Our fallback plan</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong>Internet &amp; API Cost</strong></td>
-          <td>Sarvam STT/TTS needs network; villages have patchy signal.</td>
-          <td>Visits save locally on-device; Web Speech fallback on Chrome; next step is IndexedDB audio queue + on-device STT.</td>
+          <td>Cloud speech APIs fail in zero-signal villages and cost money per minute.</td>
+          <td>Visits save locally on-device; Chrome Web Speech fallback works without Sarvam; next step is IndexedDB audio queue + on-device STT.</td>
         </tr>
         <tr>
           <td><strong>Noisy Homes &amp; Accents</strong></td>
-          <td>Background chatter can cause transcription errors.</td>
-          <td>Voice confirmation before saving, tap-to-edit fallback, and cautious over-flagging (e.g. any headache in pregnancy).</td>
+          <td>Background chatter and regional dialects can cause transcription mistakes.</td>
+          <td>Read-back confirmation before saving, 2-retry tap fallback, and cautious over-flagging (e.g. any headache in pregnancy).</td>
         </tr>
         <tr>
-          <td><strong>Clinical Safety &amp; Consent</strong></td>
-          <td>Wrong medical advice or unconsented cloud data sharing.</td>
-          <td>App never diagnoses or prescribes; ASHA/ANM/doctor decide. Gemini fallback is off by default with explicit notice.</td>
+          <td><strong>Safety &amp; Consent</strong></td>
+          <td>Wrong medical guidance or unconsented cloud sharing of patient transcripts.</td>
+          <td>Never diagnoses or prescribes; ASHA/ANM/doctor decide. Optional Gemini fallback is off by default with an explicit consent notice.</td>
         </tr>
         <tr>
           <td><strong>What We Don't Know Yet</strong></td>
-          <td colspan="2">Real-world STT pass rate in noisy rural homes (<code>eval/independent.json</code> not yet populated with ASHA recordings) and clinician sign-off on edge cases.</td>
+          <td colspan="2">Real-world STT accuracy in noisy village homes (<code>eval/independent.json</code> is pending real ASHA recordings) and clinician sign-off on edge cases.</td>
         </tr>
       </tbody>
     </table>
   </div>
   <div class="footer">
     <span>Honest about gaps; safe by default</span>
-    <span>7 / 8</span>
+    <span>7 / 9</span>
   </div>
 </section>
 
-<!-- SLIDE 8: LIVE DEMO & ROADMAP -->
-<section class="slide dark">
-  <div class="topbar">
-    <span>Live Demo &amp; Next Steps</span>
-    <span class="pill">Ready to Demo</span>
+<!-- SLIDE 8: FUTURE IMPLEMENTATION -->
+<section class="slide">
+  <div class="header">
+    <span class="kicker">Future Implementation</span>
+    <span class="weight-tag">From ASHAs to Doctors</span>
   </div>
-  <div class="content">
-    <h2>Live Demo Plan &amp; Post-Hackathon Roadmap</h2>
-    <div class="grid-2">
-      <div class="card" style="background: #1f1c26; border-color: #3f3f46; color: #f4f4f5;">
-        <h3 style="color: #ffffff;">What We Will Show Live</h3>
-        <ul style="color: #d4d4d8;">
-          <li style="color: #d4d4d8;">Speak an off-script Hinglish pregnancy visit on mobile over HTTPS.</li>
-          <li style="color: #d4d4d8;">Show live danger-sign flagging and voice response.</li>
-          <li style="color: #d4d4d8;">Open the visit sheet to inspect transcript, rule trace, referral toggle, and RCH JSON export.</li>
+  <div class="body">
+    <h2>Starting with ASHA workers today, expanding to direct doctor-patient connect and doctor workflows</h2>
+    <div class="roadmap-grid">
+      <div class="phase-box">
+        <span class="phase-tag">Phase 1 · Weeks 1 to 4</span>
+        <h3>Field Validation</h3>
+        <ul class="list">
+          <li>Clinician review of all danger-sign rules.</li>
+          <li>Field testing with 5 to 10 ASHAs and 1 to 2 ANMs.</li>
+          <li>Populate <code>eval/independent.json</code> with real audio.</li>
         </ul>
       </div>
-      <div class="card" style="background: #1f1c26; border-color: #3f3f46; color: #f4f4f5;">
-        <h3 style="color: #ffffff;">Future Roadmap</h3>
-        <ul style="color: #d4d4d8;">
-          <li style="color: #d4d4d8;"><strong>Weeks 1 to 4:</strong> Doctor review of danger-sign rules; test with 5 to 10 ASHAs and 1 to 2 ANMs.</li>
-          <li style="color: #d4d4d8;"><strong>Months 2 to 3:</strong> Offline audio queue + direct doctor-patient connect so a flagged visit routes straight to an ANM or PHC doctor for follow-up.</li>
-          <li style="color: #d4d4d8;"><strong>Months 4 to 6:</strong> 30-ASHA block pilot with an NGO or district health office.</li>
+      <div class="phase-box highlight">
+        <span class="phase-tag">Phase 2 · Months 2 to 3</span>
+        <h3>Direct Doctor-Patient Connect</h3>
+        <ul class="list">
+          <li>Connect a flagged patient directly to an assigned ANM or PHC doctor for fast follow-up.</li>
+          <li>Offline IndexedDB audio queue for zero-signal areas.</li>
+          <li>30-ASHA NGO/district block pilot.</li>
+        </ul>
+      </div>
+      <div class="phase-box">
+        <span class="phase-tag">Phase 3 · Months 4 to 6+</span>
+        <h3>Expand to Doctors</h3>
+        <ul class="list">
+          <li>Extend the same voice-first workflow from ASHAs to PHC/CHC doctors.</li>
+          <li>Doctors dictate consultation notes, referrals, and follow-up plans hands-free in Indian languages.</li>
         </ul>
       </div>
     </div>
+    <div class="callout">
+      <strong>Vision:</strong> One connected voice layer across frontline care: ASHA captures the visit, danger signs route to the doctor, and the doctor closes the loop.
+    </div>
   </div>
   <div class="footer">
-    <span>AshaNote · Built for India's frontline health workers</span>
-    <span>8 / 8</span>
+    <span>Focused on ASHAs now; architected to connect the care team</span>
+    <span>8 / 9</span>
+  </div>
+</section>
+
+<!-- SLIDE 9: THANK YOU -->
+<section class="slide cover">
+  <div class="header">
+    <span class="kicker">AshaNote · Scaler x Wispr Finale</span>
+    <span class="weight-tag">Live Demo &amp; Q&amp;A</span>
+  </div>
+  <div class="body" style="align-items: flex-start;">
+    <h1 style="font-size: 68px; margin-bottom: 16px;">Thank You</h1>
+    <p class="lead" style="margin-bottom: 34px;">
+      Less time writing on paper. More time with the mothers, newborns, and families who need care.
+    </p>
+    <div class="cover-meta" style="width: 100%;">
+      <div><strong>GitHub Repository</strong>github.com/amishipatidar/ashanote</div>
+      <div><strong>Live Mobile Prototype</strong>4fc332eb16e4aa.app.lhr.life</div>
+      <div><strong>Ready for</strong>Live off-script voice demo &amp; Q&amp;A</div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>AshaNote · Voice-First Frontline Health Records</span>
+    <span>9 / 9</span>
   </div>
 </section>
 
