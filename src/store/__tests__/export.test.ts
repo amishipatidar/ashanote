@@ -11,6 +11,7 @@ describe('RCH / CSV export', () => {
         demo: false,
         record: {
           name: { value: 'Sunita', confidence: 0.9 },
+          gender: 'female',
           category: { value: 'pregnant' as const, confidence: 0.9 },
           ageYears: null,
           childAgeMonths: null,
@@ -30,6 +31,8 @@ describe('RCH / CSV export', () => {
     expect(csv).toContain('Sunita');
     expect(csv).toContain('YES');
     expect(csv).toContain('MCP Card');
+    expect(csv.split('\n')[1].split(',').at(-2)).toBe('female');
+    expect(JSON.parse(visitsToRchJson(visits)).visits[0].beneficiary.gender).toBe('female');
   });
 
   it('exports structured RCH JSON with schema and disclaimer', () => {

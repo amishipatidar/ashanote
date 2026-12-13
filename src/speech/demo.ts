@@ -10,6 +10,7 @@ export interface DemoStep {
   confidence?: number;
   /** Simulate background noise / nothing usable heard. */
   noise?: boolean;
+  detectedLanguage?: ListenResult['detectedLanguage'];
 }
 
 export interface DemoScenario {
@@ -67,6 +68,13 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     title: '6 · Noisy room → tap fallback',
     description: 'Two failed attempts → large tap-to-choose buttons',
     steps: [{ text: '', noise: true }, { text: '', noise: true }],
+  },
+  {
+    id: 'visit-language',
+    title: '7 · Automatic visit language',
+    description: 'Simulated Hindi detection. Try an English correction or change the read-back language.',
+    steps: [{ text: 'नाम कमला है उम्र 28 साल है खांसी है', detectedLanguage: 'hi' }],
+    waitAfterSteps: true,
   },
 ];
 
@@ -142,7 +150,7 @@ export class DemoRecognizer implements Recognizer {
       });
       this.timers.push(
         setTimeout(
-          () => this.finish?.({ status: 'ok', transcript: activeStep.text, confidence: activeStep.confidence ?? 0.92 }),
+          () => this.finish?.({ status: 'ok', transcript: activeStep.text, confidence: activeStep.confidence ?? 0.92, detectedLanguage: activeStep.detectedLanguage }),
           600 + words.length * 170 + 500,
         ),
       );

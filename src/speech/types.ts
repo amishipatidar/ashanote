@@ -1,3 +1,5 @@
+import type { Lang } from '../nlu/types';
+
 export type ListenStatus = 'ok' | 'no-speech' | 'error' | 'aborted' | 'denied' | 'unsupported' | 'network';
 
 export interface ListenResult {
@@ -6,6 +8,8 @@ export interface ListenResult {
   /** 0..1 from the recogniser; -1 when the recogniser does not report it. */
   confidence: number;
   viaTap?: boolean;
+  /** Undefined for recognizers without detection, null when detection needs a worker's choice. */
+  detectedLanguage?: Lang | null;
 }
 
 export interface ListenOptions {

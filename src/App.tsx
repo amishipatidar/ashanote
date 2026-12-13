@@ -1,7 +1,9 @@
+import { EDIT_FIELDS } from './nlu/corrections';
+import { fieldLabel } from './i18n/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { initialFlowState, VisitFlow, type FlowState } from './dialog/flow';
+import { VisitFlow, type FlowState } from './dialog/flow';
 import { LANGS, langMeta, STRINGS } from './i18n/strings';
-import type { Category, Lang } from './nlu/types';
+import { SYMPTOM_IDS, type Category, type Lang, type SymptomId } from './nlu/types';
 import { enrichWithGemini } from './nlu/llmFallback';
 import { DEMO_SCENARIOS, DemoRecognizer, demoScenarioForLang } from './speech/demo';
 import { useMicLevel } from './speech/micLevel';
@@ -9,10 +11,10 @@ import { BrowserSynth } from './speech/synth';
 import { isBraveBrowser, isLiveSpeechSupported, WebSpeechRecognizer } from './speech/webSpeech';
 import { isSarvamProxyReady, SarvamRecognizer } from './speech/sarvam';
 import { downloadText, visitsToCsv, visitsToRchJson } from './store/export';
-import { clearVisits, loadVisits, newId, persistVisits, sortVisits, type SavedVisit } from './store/visits';
+import { loadVisits, newId, updateVisits, sortVisits, type SavedVisit } from './store/visits';
 import { hasChecklist, SOURCES } from './safety/dangerRules';
 import { BigButton, DangerBanner, DemoBanner, IconSettings, MicButton, ModeBadge, Notice, Sheet, SourcesList, VisitCard } from './components/ui';
-import { TapFallback } from './components/TapFallback';
+import { TapFallback, SymptomChoices } from './components/TapFallback';
 import { LanguageSelect } from './components/LanguageSelect';
 
 interface Settings {
@@ -44,6 +46,7 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [visits, setVisits] = useState<SavedVisit[]>(loadVisits);
   const [flowState, setFlowState] = useState<FlowState | null>(null);
+  const [storageError, setStorageError] = useState(false);
   const [sheet, setSheet] = useState<'settings' | 'sources' | null>(null);
   const [selectedVisitId, setSelectedVisitId] = useState<string | null>(null);
   const [visitFilter, setVisitFilter] = useState<'all' | 'flagged'>('all');
@@ -69,8 +72,24 @@ export default function App() {
     });
   }, []);
 
-  useEffect(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)), [settings]);
-  useEffect(() => persistVisits(visits), [visits]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      setStorageError(true);
+    }
+  }, [settings]);
+
+  async function editHistory(change: Parameters<typeof updateVisits>[0]) {
+    try {
+      setVisits(await updateVisits(change));
+      setStorageError(false);
+      return true;
+    } catch {
+      setStorageError(true);
+      return false;
+    }
+  }
   useEffect(() => {
     const preference = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
@@ -91,23 +110,26 @@ export default function App() {
       const scenario = overrideText?.trim()
         ? { id: 'custom', title: 'Custom', description: '', steps: [{ text: overrideText.trim() }], waitAfterSteps: true }
         : demoScenarioForLang(settings.scenarioId, settings.lang);
+      const id = newId();
       const flow = new VisitFlow({
         recognizer: settings.demo
           ? new DemoRecognizer(scenario, STRINGS[settings.lang].yes, STRINGS[settings.lang].no)
           : sarvamActive
             ? new SarvamRecognizer()
             : new WebSpeechRecognizer(),
-        synth: new BrowserSynth(false, sarvamActive),
+        synth: new BrowserSynth(false, sarvamActive && !settings.demo),
         lang: settings.lang,
         onChange: setFlowState,
-        onSave: (record, flags) =>
-          setVisits((v) => [{ id: newId(), createdAt: new Date().toISOString(), record, flags, lang: settings.lang, demo: settings.demo }, ...v]),
+        onSave: async (record, flags, lang) => {
+          const visit = { id, createdAt: new Date().toISOString(), record, flags, lang, demo: settings.demo };
+          setVisits(await updateVisits((current) => [visit, ...current]));
+        },
         enrichRecord: settings.geminiKey?.trim()
           ? (transcript, base) => enrichWithGemini(transcript, base, settings.geminiKey ?? '')
           : undefined,
       });
       flowRef.current = flow;
-      setFlowState({ ...initialFlowState });
+      setFlowState(flow.state);
       void flow.run();
     },
     [settings, sarvamActive],
@@ -131,6 +153,7 @@ export default function App() {
   );
   const meta = langMeta(settings.lang);
 
+  const storageNotice = storageError && <p role="alert" className="text-sm text-red-800">{t.storageError}</p>;
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -185,17 +208,19 @@ export default function App() {
       )}
 
       <main className="main-content">
+        {!sheet && !selectedVisit && storageNotice}
         <div className="page-intro">
           <div><p className="eyebrow">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
           <h1>{flowState ? t.heroTitleFlow : page === 'visits' ? t.heroTitleVisits : t.heroTitleHome}</h1>
           <p>{flowState ? t.heroSubFlow : t.heroSubHome}</p></div>
           <span className="intro-flower" aria-hidden="true">✳</span>
         </div>
+        {!flowState && !settings.demo && sarvamActive && <p className="mb-3 text-sm text-neutral-600">{t.cloudSpeechNotice}</p>}
         {flowState ? (
           <FlowView
             state={flowState}
             flow={flowRef.current}
-            t={t}
+            t={STRINGS[flowState.visitLang]}
             settingsDemo={settings.demo}
             onSwitchToDemo={() => {
               flowRef.current?.cancel();
@@ -208,7 +233,7 @@ export default function App() {
           />
         ) : (
           <div className="space-y-6">
-            {!settings.demo && !liveSupported && (
+            {!settings.demo && !liveSupported && !sarvamActive && (
               <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">{t.unsupported}</div>
             )}
             {page === 'home' && <>
@@ -324,6 +349,7 @@ export default function App() {
       {sheet === 'settings' && (
         <Sheet title={t.settings} onClose={() => setSheet(null)} closeLabel={t.close}>
           <div className="space-y-5">
+            {storageNotice}
             <section><h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Appearance</h3>
               <div className="theme-options" role="group" aria-label="Appearance">{(['light', 'dark', 'system'] as const).map((theme) => <button key={theme} aria-label={`${theme} theme`} aria-pressed={settings.theme === theme} onClick={() => setSettings((s) => ({ ...s, theme }))}><span className={`theme-swatch ${theme}`} /><span>{theme}</span></button>)}</div>
             </section>
@@ -363,7 +389,7 @@ export default function App() {
                   onChange={(e) => setSettings((s) => ({ ...s, demo: e.target.checked }))}
                 />
               </label>
-              {!liveSupported && <p className="mt-1.5 text-xs text-red-700">{t.unsupported}</p>}
+              {!liveSupported && !sarvamActive && <p className="mt-1.5 text-xs text-red-700">{t.unsupported}</p>}
             </section>
             {settings.demo && (
               <section>
@@ -390,7 +416,7 @@ export default function App() {
                 <div>
                   <div className="text-sm font-medium text-neutral-900">Sarvam AI (saaras:v4)</div>
                   <div className="text-[11px] text-neutral-500">
-                    {sarvamReady ? 'Local proxy connected (key kept server-side)' : 'Proxy not running — using browser speech'}
+                    {sarvamReady ? 'Speech service connected' : 'Speech service unavailable — using browser speech'}
                   </div>
                 </div>
                 <input
@@ -419,10 +445,7 @@ export default function App() {
               <BigButton
                 tone="secondary"
                 className="w-full"
-                onClick={() => {
-                  clearVisits();
-                  setVisits([]);
-                }}
+                onClick={() => void editHistory('clear')}
               >
                 {t.clearData}
               </BigButton>
@@ -442,6 +465,7 @@ export default function App() {
       {selectedVisit && (
         <Sheet title="Local referral status" onClose={() => setSelectedVisitId(null)} closeLabel={t.close}>
           <div className="space-y-4">
+            {storageNotice}
             <VisitCard rec={selectedVisit.record} flags={selectedVisit.flags} t={t} />
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-700 space-y-1.5">
               <div className="flex justify-between">
@@ -486,10 +510,10 @@ export default function App() {
               <BigButton
                 tone={selectedVisit.referralStatus === 'referred' ? 'secondary' : 'primary'}
                 onClick={() =>
-                  setVisits((prev) =>
+                  void editHistory((prev) =>
                     prev.map((item) =>
                       item.id === selectedVisit.id
-                        ? { ...item, referralStatus: item.referralStatus === 'referred' ? 'pending' : 'referred' }
+                        ? { ...item, referralStatus: selectedVisit.referralStatus === 'referred' ? 'pending' : 'referred' }
                         : item,
                     ),
                   )
@@ -499,9 +523,8 @@ export default function App() {
               </BigButton>
               <BigButton
                 tone="secondary"
-                onClick={() => {
-                  setVisits((prev) => prev.filter((item) => item.id !== selectedVisit.id));
-                  setSelectedVisitId(null);
+                onClick={async () => {
+                  if (await editHistory((prev) => prev.filter((item) => item.id !== selectedVisit.id))) setSelectedVisitId(null);
                 }}
               >
                 Delete visit
@@ -532,17 +555,39 @@ function FlowView({
   onAgain: () => void;
 }) {
   const listening = state.phase === 'listening';
+  const replying = listening || state.phase === 'manual';
   const showFallback = state.inFallback && state.outcome === null;
   const statusText = listening ? t.listening : state.phase === 'speaking' ? t.speaking : state.phase === 'thinking' ? t.thinking : '';
-  const cats: Category[] = ['pregnant', 'newborn', 'child', 'elder'];
+  const cats: Category[] = ['pregnant', 'newborn', 'child', 'elder', 'other'];
   const [replyText, setReplyText] = useState('');
 
   return (
     <div className="flow-panel space-y-4">
+      {state.phase === 'choose-language' ? (
+        <fieldset className="space-y-2">
+          <legend className="font-medium">{t.visitLanguage}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {LANGS.map(lang => (
+              <BigButton key={lang.code} tone="secondary" onClick={() => flow?.chooseLanguage(lang.code)}>
+                <span lang={lang.code}>{lang.label}</span>
+              </BigButton>
+            ))}
+          </div>
+        </fieldset>
+      ) : state.languageSource !== 'preference' && (
+        <label className="flex items-center gap-3 text-sm font-medium">
+          {state.languageSource === 'detected' ? t.detectedLanguage : t.visitLanguage}
+          <select className="rounded-lg border p-2" value={state.visitLang}
+            disabled={!!state.outcome || ['saving', 'unsaved', 'unconfirmed', 'error'].includes(state.phase)}
+            onChange={event => flow?.chooseLanguage(event.target.value as Lang)}>
+            {LANGS.map(lang => <option key={lang.code} value={lang.code} lang={lang.code}>{lang.label}</option>)}
+          </select>
+        </label>
+      )}
       {state.error && (
         <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">
-          <div>{state.error}</div>
-          {!settingsDemo && (
+          <div role="alert">{state.error}</div>
+          {!settingsDemo && !state.record && (
             <button
               onClick={onSwitchToDemo}
               className="rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-200"
@@ -553,10 +598,11 @@ function FlowView({
         </div>
       )}
 
+      {state.phase === 'manual' && <p role="status">{t.manualReply}</p>}
       {state.assistant && (
         <div className="rounded-xl border border-neutral-200 bg-white p-4">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">{statusText || 'AshaNote'}</div>
-          <div className="mt-1 text-lg font-medium leading-snug text-neutral-900">{state.assistant}</div>
+          <div lang={state.visitLang} className="mt-1 text-lg font-medium leading-snug text-neutral-900">{state.assistant}</div>
         </div>
       )}
 
@@ -588,7 +634,7 @@ function FlowView({
 
       {!showFallback && state.phase !== 'done' && (
         <div className="space-y-2 pt-1">
-          {listening && state.expect === 'yesno' && (
+          {replying && state.expect === 'yesno' && (
             <div className="grid grid-cols-2 gap-2.5">
               <BigButton tone="yes" onClick={() => flow?.tap(t.yes)}>
                 {t.yes}
@@ -598,7 +644,7 @@ function FlowView({
               </BigButton>
             </div>
           )}
-          {listening && state.expect === 'category' && (
+          {replying && state.expect === 'category' && (
             <div className="grid grid-cols-2 gap-2">
               {cats.map((c) => (
                 <BigButton key={c} tone="secondary" onClick={() => flow?.tap(t.categories[c])}>
@@ -607,17 +653,27 @@ function FlowView({
               ))}
             </div>
           )}
-          {listening && state.expect === 'visit' && (
+          {replying && state.expect === 'visit' && (
             <BigButton className="w-full" onClick={() => flow?.stopListening()}>
               {t.done}
             </BigButton>
           )}
-          {listening && state.expect === 'name' && (
+          {replying && state.expect === 'name' && (
             <BigButton tone="secondary" className="w-full" onClick={() => flow?.tap('')}>
               {t.nameLater}
             </BigButton>
           )}
-          {settingsDemo && listening && (
+          {replying && state.expect === 'correction' && (
+            <div className="grid grid-cols-2 gap-2">
+              {EDIT_FIELDS.map(field => <BigButton key={field} tone="secondary" onClick={() => flow?.tap(fieldLabel(t, field))}>
+                {fieldLabel(t, field)}
+              </BigButton>)}
+            </div>
+          )}
+          {replying && state.expect === 'symptoms' && state.record && flow && (
+            <SymptomEditor t={t} initial={state.record.symptoms} flow={flow} />
+          )}
+          {(settingsDemo || state.phase === 'manual' || state.expect === 'correction' || state.expect === 'symptoms' || state.expect === 'fieldValue') && replying && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -631,15 +687,18 @@ function FlowView({
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                aria-label="Demo follow-up or correction"
-                placeholder="Demo: type follow-up or correction…"
+                onFocus={() => flow?.pauseForInput()}
+                aria-label={t.typeReply}
+                placeholder={t.typeReply}
                 className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"
               />
               <button type="submit" className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800">
-                Send
+                {t.send}
               </button>
             </form>
           )}
+          {state.phase === 'unsaved' && <BigButton className="w-full" onClick={() => flow?.retrySave()}>{t.save}</BigButton>}
+          {state.phase === 'unconfirmed' && <BigButton className="w-full" onClick={() => flow?.resumeReview()}>{t.reviewVisit}</BigButton>}
           {state.phase === 'error' && <BigButton className="w-full" onClick={onAgain}>{t.newVisit}</BigButton>}
           <button onClick={onClose} className="w-full py-2 text-center text-sm font-medium text-neutral-500 hover:text-neutral-800">
             {t.cancel}
@@ -655,6 +714,19 @@ function FlowView({
           </BigButton>
         </div>
       )}
+    </div>
+  );
+}
+
+function SymptomEditor({ t, initial, flow }: { t: typeof STRINGS.en; initial: SymptomId[]; flow: VisitFlow }) {
+  const [selected, setSelected] = useState(initial);
+  return (
+    <div className="space-y-3">
+      <SymptomChoices t={t} options={SYMPTOM_IDS} selected={selected} onChange={value => {
+        flow.pauseForInput();
+        setSelected(value);
+      }} />
+      <BigButton className="w-full" onClick={() => flow.submitSymptoms(selected)}>{t.reviewVisit}</BigButton>
     </div>
   );
 }

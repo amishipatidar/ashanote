@@ -24,6 +24,8 @@ export function visitsToCsv(visits: SavedVisit[]): string {
     'danger_signs_cited',
     'follow_up',
     'raw_transcript',
+    'gender',
+    'child_age_months',
   ];
   const rows = visits.map((v) => {
     const r = v.record;
@@ -43,6 +45,8 @@ export function visitsToCsv(visits: SavedVisit[]): string {
       v.flags.map((f) => `${f.sign} (${SOURCES[f.source].short})`).join('; '),
       r.followUp ?? '',
       r.transcript,
+      r.gender ?? '',
+      r.childAgeMonths ?? '',
     ]
       .map(csvCell)
       .join(',');
@@ -63,6 +67,7 @@ export function visitsToRchJson(visits: SavedVisit[]): string {
       language: v.lang,
       beneficiary: {
         name: v.record.name.value,
+        gender: v.record.gender ?? null,
         category: v.record.category.value,
         age_years: v.record.ageYears,
         pregnancy_month: v.record.pregnancyMonth,

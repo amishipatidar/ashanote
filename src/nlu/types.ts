@@ -38,6 +38,7 @@ export interface Field<T> {
 
 export interface VisitRecord {
   name: Field<string>;
+  gender?: string;
   category: Field<Category>;
   ageYears: number | null;
   childAgeMonths: number | null;

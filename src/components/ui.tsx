@@ -120,6 +120,7 @@ export function DangerBanner({ flags, t }: { flags: DangerFlag[]; t: Strings }) 
 export function VisitCard({ rec, flags, t, compact = false }: { rec: VisitRecord; flags: DangerFlag[]; t: Strings; compact?: boolean }) {
   const flagged = new Set(flags.map((f) => f.symptom));
   const details: string[] = [];
+  if (rec.gender) details.push(`${t.fGender}: ${rec.gender}`);
   if (rec.category.value) details.push(t.categories[rec.category.value]);
   if (rec.pregnancyMonth) details.push(t.pregMonth(rec.pregnancyMonth));
   if (rec.infantAgeDays !== null) details.push(t.days(rec.infantAgeDays));

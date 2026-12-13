@@ -18,6 +18,7 @@ export const LANGS: LangMeta[] = [
 export interface Strings {
   tagline: string;
   tapToSpeak: string;
+  cloudSpeechNotice: string;
   newVisit: string;
   listening: string;
   thinking: string;
@@ -53,15 +54,29 @@ export interface Strings {
   noVisitDetails: string;
   fallbackIntro: string;
   askCategory: string;
+  visitLanguage: string;
+  detectedLanguage: string;
+  chooseVisitLanguage: string;
   askName: string;
   confirmName: (name: string) => string;
   sahiHai: string;
   askCorrection: string;
+  fGender: string;
+  fPregnancyMonth: string;
+  editValue: (field: string) => string;
+  editSymptoms: string;
+  noSymptoms: string;
+  reviewVisit: string;
   didntUnderstand: string;
   sayYesNo: string;
   confirmSymptom: (symptom: string) => string;
   referral: (reasons: string) => string;
   notConfirmed: string;
+  saveFailed: string;
+  storageError: string;
+  manualReply: string;
+  typeReply: string;
+  send: string;
   savedNoMatch: string;
   savedNoChecklist: string;
   // record card
@@ -119,6 +134,7 @@ export interface Strings {
 const hi: Strings = {
   tagline: 'बोलकर विज़िट दर्ज करें',
   tapToSpeak: 'बोलने के लिए दबाएं',
+  cloudSpeechNotice: 'लाइव आवाज़ को लिखने के लिए Sarvam को भेजा जाता है। आपका ब्राउज़र कैप्शन बना सकता है और Sarvam नोट पढ़कर सुना सकता है।',
   newVisit: 'नई विज़िट',
   listening: 'सुन रहे हैं…',
   thinking: 'समझ रहे हैं…',
@@ -153,15 +169,29 @@ const hi: Strings = {
   noVisitDetails: 'आपकी बात सुनाई दी, लेकिन विज़िट का विवरण समझ नहीं आया। कृपया मरीज़ का नाम, उम्र या लक्षण बताएं।',
   fallbackIntro: 'कोई बात नहीं। नीचे से चुनिए।',
   askCategory: 'यह कौन हैं — गर्भवती महिला, नवजात, बच्चा या बुज़ुर्ग?',
+  visitLanguage: 'विज़िट की भाषा',
+  detectedLanguage: 'पहचानी गई भाषा',
+  chooseVisitLanguage: 'इस विज़िट के लिए जवाब किस भाषा में चाहिए?',
   askName: 'उनका नाम क्या है?',
   confirmName: (n) => `नाम ${n} है। सही है?`,
   sahiHai: 'सही है?',
-  askCorrection: 'क्या बदलना है?',
+  askCorrection: 'क्या बदलना है? लिंग या लक्षण जैसा फ़ील्ड बोलें, या सही जानकारी बताएं।',
+  fGender: 'लिंग',
+  fPregnancyMonth: 'गर्भावस्था का महीना',
+  editValue: field => `${field} के लिए क्या दर्ज करूँ? नया जवाब बोलें या लिखें।`,
+  editSymptoms: 'सभी सही लक्षण बोलें या नीचे चुनें। कोई नहीं है तो “कोई लक्षण नहीं” कहें।',
+  noSymptoms: 'कोई लक्षण नहीं',
+  reviewVisit: 'विज़िट की समीक्षा करें',
   didntUnderstand: 'समझ नहीं आया।',
   sayYesNo: 'हाँ या नहीं बोलिए।',
   confirmSymptom: (s) => `क्या ${s} है? हाँ या नहीं बोलिए।`,
   referral: (r) => `यह केस स्वास्थ्य केंद्र भेजना चाहिए। कारण: ${r}।`,
-  notConfirmed: 'विज़िट सेव नहीं हुई क्योंकि विवरण की पुष्टि नहीं हो सकी। नई विज़िट शुरू करें या रद्द करें।',
+  notConfirmed: 'विज़िट सेव नहीं हुई क्योंकि विवरण की पुष्टि नहीं हो सकी। जारी रखने के लिए इसी विज़िट की समीक्षा करें।',
+  saveFailed: 'विज़िट सेव नहीं हुई। इस पेज पर रहें, ब्राउज़र में जगह या स्टोरेज की अनुमति जाँचें और फिर सेव करें।',
+  storageError: 'इस ब्राउज़र में बदलाव सेव नहीं हुआ। स्टोरेज की जगह और अनुमति जाँचें।',
+  manualReply: 'इसी विज़िट को जारी रखने के लिए जवाब लिखें या चुनें।',
+  typeReply: 'अपना जवाब लिखें',
+  send: 'भेजें',
   savedNoMatch: 'विज़िट सेव हो गई। चेकलिस्ट का कोई खतरे का लक्षण मेल नहीं खाया। शक हो तो ANM से बात करें।',
   savedNoChecklist: 'विज़िट सेव हो गई। इस श्रेणी के लिए ऐप में कोई सरकारी चेकलिस्ट नहीं है।',
   fName: 'नाम',
@@ -241,6 +271,7 @@ const hi: Strings = {
 const en: Strings = {
   tagline: 'Record home visits by speaking',
   tapToSpeak: 'Tap to speak',
+  cloudSpeechNotice: 'Live audio goes to Sarvam for transcription. Your browser may process captions, and Sarvam may read the note aloud.',
   newVisit: 'New visit',
   listening: 'Listening…',
   thinking: 'Understanding…',
@@ -275,21 +306,35 @@ const en: Strings = {
   noVisitDetails: 'I heard you, but couldn’t identify visit details. Please describe the patient’s name, age or symptoms.',
   fallbackIntro: 'No problem. Please choose below.',
   askCategory: 'Who is this — a pregnant woman, newborn, child or elder?',
+  visitLanguage: 'Visit language',
+  detectedLanguage: 'Detected visit language',
+  chooseVisitLanguage: 'Which language should I use for this visit?',
   askName: 'What is their name?',
   confirmName: (n) => `The name is ${n}. Is that right?`,
   sahiHai: 'Is that right?',
-  askCorrection: 'What should I change?',
+  askCorrection: 'What should I change? Say a field, like gender or symptoms, or tell me the correction.',
+  fGender: 'Gender',
+  fPregnancyMonth: 'Pregnancy month',
+  editValue: field => `What should I record for ${field}? Say or type the new value.`,
+  editSymptoms: 'Say the complete corrected list or select the symptoms below. If there are none, say “no symptoms”.',
+  noSymptoms: 'No symptoms reported',
+  reviewVisit: 'Review visit',
   didntUnderstand: "I didn't understand.",
   sayYesNo: 'Please say yes or no.',
   confirmSymptom: (s) => `Is there ${s}? Please say yes or no.`,
   referral: (r) => `This case should be referred to the health centre. Reason: ${r}.`,
-  notConfirmed: 'Visit not saved because the details were not confirmed. Start a new visit or cancel.',
+  notConfirmed: 'Visit not saved because the details were not confirmed. Review this visit to continue.',
+  saveFailed: 'Visit not saved. Keep this page open, check browser storage space or permissions, then try Save again.',
+  storageError: 'Changes could not be saved on this device. Check browser storage space and permissions.',
+  manualReply: 'Type or tap your answer to continue this visit.',
+  typeReply: 'Type your answer',
+  send: 'Send',
   savedNoMatch: 'Visit saved. No checklist danger sign matched. If in doubt, talk to the ANM.',
   savedNoChecklist: 'Visit saved. The app has no government checklist for this category.',
   fName: 'Name',
   fCategory: 'Category',
   fSymptoms: 'Symptoms',
-  fDuration: 'Since',
+  fDuration: 'Duration',
   fAge: 'Age',
   fFollowUp: 'Next',
   nameUnknown: 'Name not found',
@@ -364,6 +409,7 @@ const mr: Strings = {
   ...hi,
   tagline: 'बोलून भेट नोंदवा',
   tapToSpeak: 'बोलण्यासाठी दाबा',
+  cloudSpeechNotice: 'बोललेले शब्द लिहिण्यासाठी आवाज Sarvam कडे पाठवला जातो. ब्राउझर कॅप्शन तयार करू शकतो आणि Sarvam नोंद वाचून दाखवू शकते.',
   newVisit: 'नवीन भेट',
   listening: 'ऐकत आहे…',
   thinking: 'समजून घेत आहे…',
@@ -386,15 +432,32 @@ const mr: Strings = {
   noVisitDetails: 'तुमचे बोलणे ऐकू आले, पण भेटीचा तपशील समजला नाही. कृपया रुग्णाचे नाव, वय किंवा लक्षणे सांगा.',
   fallbackIntro: 'काही हरकत नाही. खालून निवडा.',
   askCategory: 'हे कोण आहेत — गरोदर महिला, नवजात बाळ, मूल की वृद्ध?',
+  visitLanguage: 'भेटीची भाषा',
+  detectedLanguage: 'ओळखलेली भाषा',
+  chooseVisitLanguage: 'या भेटीसाठी मी कोणत्या भाषेत बोलू?',
   askName: 'त्यांचे नाव काय आहे?',
   confirmName: (n) => `नाव ${n} आहे. बरोबर आहे का?`,
   sahiHai: 'बरोबर आहे का?',
-  askCorrection: 'काय बदलायचे आहे?',
+  fSymptoms: 'लक्षणे',
+  tapSymptoms: 'कोणती लक्षणे आहेत?',
+  askCorrection: 'काय बदलायचे आहे? लिंग किंवा लक्षणे असे बोला, किंवा योग्य माहिती सांगा.',
+  fGender: 'लिंग',
+  fPregnancyMonth: 'गर्भाचा महिना',
+  fName: 'नाव', fAge: 'वय', fCategory: 'प्रकार', fDuration: 'कालावधी',
+  editValue: field => `${field} यासाठी काय नोंदवू? नवीन उत्तर बोला किंवा लिहा.`,
+  editSymptoms: 'सर्व योग्य लक्षणे सांगा किंवा खाली निवडा. एकही नसेल तर “लक्षणे नाहीत” म्हणा.',
+  noSymptoms: 'लक्षणे नाहीत',
+  reviewVisit: 'भेटीचा तपशील तपासा',
   didntUnderstand: 'समजले नाही.',
   sayYesNo: 'हो किंवा नाही म्हणा.',
   confirmSymptom: (s) => `${s} आहे का? हो किंवा नाही म्हणा.`,
   referral: (r) => `हे प्रकरण आरोग्य केंद्रात पाठवावे. कारण: ${r}.`,
-  notConfirmed: 'तपशीलांची पुष्टी झाली नाही, त्यामुळे भेट सेव्ह झाली नाही. नवीन भेट सुरू करा किंवा रद्द करा.',
+  notConfirmed: 'तपशीलांची पुष्टी झाली नाही, त्यामुळे भेट सेव्ह झाली नाही. पुढे जाण्यासाठी याच भेटीचा तपशील तपासा.',
+  saveFailed: 'भेट सेव्ह झाली नाही. हे पान उघडे ठेवा, ब्राउझरमधील जागा किंवा परवानगी तपासा आणि पुन्हा सेव्ह करा.',
+  storageError: 'बदल सेव्ह झाले नाहीत. ब्राउझरमधील जागा आणि परवानगी तपासा.',
+  manualReply: 'ही भेट सुरू ठेवण्यासाठी उत्तर लिहा किंवा निवडा.',
+  typeReply: 'उत्तर लिहा',
+  send: 'पाठवा',
   savedNoMatch: 'भेट सेव्ह झाली. यादीतील कोणतेही धोक्याचे लक्षण जुळले नाही. शंका असल्यास ANM शी बोला.',
   savedNoChecklist: 'भेट सेव्ह झाली. या गटासाठी ॲपमध्ये सरकारी यादी नाही.',
   referTitle: 'आरोग्य केंद्रात पाठवा',
@@ -453,6 +516,7 @@ const ta: Strings = {
   ...en,
   tagline: 'பேசி வருகையைப் பதிவு செய்யுங்கள்',
   tapToSpeak: 'பேச அழுத்தவும்',
+  cloudSpeechNotice: 'பேச்சை எழுத்தாக மாற்ற ஒலி Sarvam சேவைக்கு அனுப்பப்படும். உங்கள் உலாவியும் உரையைக் காட்டலாம். Sarvam குறிப்பை வாசிக்கலாம்.',
   newVisit: 'புதிய வருகை',
   listening: 'கேட்கிறது…',
   thinking: 'புரிந்துகொள்கிறது…',
@@ -475,15 +539,32 @@ const ta: Strings = {
   noVisitDetails: 'நீங்கள் பேசியது கேட்டது, ஆனால் வருகை விவரங்களை அறிய முடியவில்லை. நோயாளியின் பெயர், வயது அல்லது அறிகுறிகளைக் கூறுங்கள்.',
   fallbackIntro: 'பரவாயில்லை. கீழே தேர்வு செய்யுங்கள்.',
   askCategory: 'இவர் யார் — கர்ப்பிணி, பிறந்த குழந்தை, குழந்தை அல்லது முதியவர்?',
+  visitLanguage: 'வருகைக்கான மொழி',
+  detectedLanguage: 'கண்டறியப்பட்ட மொழி',
+  chooseVisitLanguage: 'இந்த வருகைக்கு எந்த மொழியில் பேச வேண்டும்?',
   askName: 'அவர் பெயர் என்ன?',
   confirmName: (n) => `பெயர் ${n}. சரியா?`,
   sahiHai: 'சரியா?',
-  askCorrection: 'எதை மாற்ற வேண்டும்?',
+  fSymptoms: 'அறிகுறிகள்',
+  tapSymptoms: 'என்ன அறிகுறிகள் உள்ளன?',
+  askCorrection: 'எதை மாற்ற வேண்டும்? பாலினம் அல்லது அறிகுறிகள் என்று சொல்லலாம், அல்லது சரியான விவரத்தைச் சொல்லுங்கள்.',
+  fGender: 'பாலினம்',
+  fPregnancyMonth: 'கர்ப்ப மாதம்',
+  fName: 'பெயர்', fAge: 'வயது', fCategory: 'வகை', fDuration: 'கால அளவு',
+  editValue: field => `${field} என்ன என்று பதிவு செய்ய வேண்டும்? புதிய பதிலைச் சொல்லுங்கள் அல்லது எழுதுங்கள்.`,
+  editSymptoms: 'சரியான அறிகுறிகள் அனைத்தையும் சொல்லுங்கள் அல்லது கீழே தேர்ந்தெடுங்கள். எதுவும் இல்லை என்றால் “அறிகுறிகள் இல்லை” என்று சொல்லுங்கள்.',
+  noSymptoms: 'அறிகுறிகள் இல்லை',
+  reviewVisit: 'வருகை விவரங்களைச் சரிபார்க்கவும்',
   didntUnderstand: 'புரியவில்லை.',
   sayYesNo: 'ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.',
   confirmSymptom: (s) => `${s} இருக்கிறதா? ஆம் அல்லது இல்லை சொல்லுங்கள்.`,
   referral: (r) => `இவரை சுகாதார நிலையத்திற்கு அனுப்ப வேண்டும். காரணம்: ${r}.`,
-  notConfirmed: 'விவரங்கள் உறுதிப்படுத்தப்படாததால் வருகை சேமிக்கப்படவில்லை. புதிய வருகையைத் தொடங்கவும் அல்லது ரத்து செய்யவும்.',
+  notConfirmed: 'விவரங்கள் உறுதிப்படுத்தப்படாததால் வருகை சேமிக்கப்படவில்லை. தொடர இந்த வருகை விவரங்களைச் சரிபார்க்கவும்.',
+  saveFailed: 'வருகை சேமிக்கப்படவில்லை. இந்தப் பக்கத்தைத் திறந்தபடி வைத்து, உலாவியின் சேமிப்பிடத்தையும் அனுமதியையும் சரிபார்த்து மீண்டும் சேமிக்கவும்.',
+  storageError: 'மாற்றங்களைச் சேமிக்க முடியவில்லை. உலாவியின் சேமிப்பிடத்தையும் அனுமதியையும் சரிபார்க்கவும்.',
+  manualReply: 'இந்த வருகையைத் தொடர பதிலைத் தட்டச்சு செய்யவும் அல்லது தேர்ந்தெடுக்கவும்.',
+  typeReply: 'பதிலைத் தட்டச்சு செய்யவும்',
+  send: 'அனுப்பு',
   savedNoMatch: 'வருகை சேமிக்கப்பட்டது. பட்டியலில் உள்ள அபாய அறிகுறி எதுவும் பொருந்தவில்லை. சந்தேகம் இருந்தால் ANM-இடம் பேசுங்கள்.',
   savedNoChecklist: 'வருகை சேமிக்கப்பட்டது. இந்த வகைக்கு அரசு பட்டியல் இல்லை.',
   referTitle: 'சுகாதார நிலையத்திற்கு அனுப்பவும்',
