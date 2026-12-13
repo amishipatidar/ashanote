@@ -99,7 +99,7 @@ export function useMicLevel(active: boolean, demo: boolean, interim: string): nu
       cancelled = true;
       cancelAnimationFrame(raf);
       stream?.getTracks().forEach((t) => t.stop());
-      void ctx?.close().catch(() => {});
+      void ctx?.close().catch(() => { });
     };
   }, [active, demo]);
 
