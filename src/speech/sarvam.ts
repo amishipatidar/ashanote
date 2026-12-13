@@ -36,11 +36,19 @@ export class SarvamRecognizer implements Recognizer {
       let raf = 0;
       let maxTimer: ReturnType<typeof setTimeout> | null = null;
       let silenceTimer: ReturnType<typeof setTimeout> | null = null;
+      // Optional visual-only live caption preview while MediaRecorder captures audio for Sarvam.
+      /* eslint-disable @typescript-eslint/no-explicit-any */
+      let previewRec: any = null;
 
       const cleanup = () => {
         cancelAnimationFrame(raf);
         if (maxTimer) clearTimeout(maxTimer);
         if (silenceTimer) clearTimeout(silenceTimer);
+        try {
+          previewRec?.abort();
+        } catch {
+          /* ignore */
+        }
         stream?.getTracks().forEach((t) => t.stop());
         void ctx?.close().catch(() => {});
         this.recorder = null;
@@ -116,6 +124,11 @@ export class SarvamRecognizer implements Recognizer {
         }
 
         rec.onstop = async () => {
+          try {
+            previewRec?.abort();
+          } catch {
+            /* ignore */
+          }
           if (this.aborted) {
             done({ status: 'aborted', transcript: '', confidence: -1 });
             return;
@@ -154,6 +167,33 @@ export class SarvamRecognizer implements Recognizer {
         };
 
         rec.start(250);
+
+        // Start best-effort live caption preview (never blocks Sarvam recording).
+        try {
+          const w = window as any;
+          const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+          if (Ctor) {
+            previewRec = new Ctor();
+            previewRec.lang = opts.lang;
+            previewRec.continuous = opts.continuous;
+            previewRec.interimResults = true;
+            let finals = '';
+            previewRec.onresult = (e: any) => {
+              let interim = '';
+              for (let i = e.resultIndex; i < e.results.length; i++) {
+                const res = e.results[i];
+                if (res.isFinal) finals += (finals ? ' ' : '') + res[0].transcript.trim();
+                else interim += res[0].transcript;
+              }
+              const live = (finals + ' ' + interim).trim();
+              if (live && rec.state === 'recording') opts.onInterim(live);
+            };
+            previewRec.onerror = () => {};
+            previewRec.start();
+          }
+        } catch {
+          /* ignore preview errors */
+        }
       })();
     });
   }
