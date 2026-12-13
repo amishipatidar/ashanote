@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VisitFlow, type FlowState } from './dialog/flow';
 import { LANGS, langMeta, STRINGS } from './i18n/strings';
-import type { Category, Lang } from './nlu/types';
+import { SYMPTOM_IDS, type Category, type Lang, type SymptomId } from './nlu/types';
 import { enrichWithGemini } from './nlu/llmFallback';
 import { DEMO_SCENARIOS, DemoRecognizer, demoScenarioForLang } from './speech/demo';
 import { useMicLevel } from './speech/micLevel';
@@ -12,7 +12,7 @@ import { downloadText, visitsToCsv, visitsToRchJson } from './store/export';
 import { loadVisits, newId, updateVisits, sortVisits, type SavedVisit } from './store/visits';
 import { hasChecklist, SOURCES } from './safety/dangerRules';
 import { BigButton, DangerBanner, DemoBanner, IconSettings, MicButton, ModeBadge, Notice, Sheet, SourcesList, VisitCard } from './components/ui';
-import { TapFallback } from './components/TapFallback';
+import { TapFallback, SymptomChoices } from './components/TapFallback';
 import { LanguageSelect } from './components/LanguageSelect';
 
 interface Settings {
@@ -575,7 +575,7 @@ function FlowView({
         <label className="flex items-center gap-3 text-sm font-medium">
           {state.languageSource === 'detected' ? t.detectedLanguage : t.visitLanguage}
           <select className="rounded-lg border p-2" value={state.visitLang}
-            disabled={!!state.outcome || ['saving', 'unsaved', 'error'].includes(state.phase)}
+            disabled={!!state.outcome || ['saving', 'unsaved', 'unconfirmed', 'error'].includes(state.phase)}
             onChange={event => flow?.chooseLanguage(event.target.value as Lang)}>
             {LANGS.map(lang => <option key={lang.code} value={lang.code} lang={lang.code}>{lang.label}</option>)}
           </select>
@@ -660,7 +660,13 @@ function FlowView({
               {t.nameLater}
             </BigButton>
           )}
-          {(settingsDemo || state.phase === 'manual') && replying && (
+          {replying && state.expect === 'correction' && (
+            <BigButton tone="secondary" onClick={() => flow?.tap(t.fSymptoms)}>{t.fSymptoms}</BigButton>
+          )}
+          {replying && state.expect === 'symptoms' && state.record && flow && (
+            <SymptomEditor t={t} initial={state.record.symptoms} flow={flow} />
+          )}
+          {(settingsDemo || state.phase === 'manual' || state.expect === 'correction' || state.expect === 'symptoms') && replying && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -674,6 +680,7 @@ function FlowView({
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
+                onFocus={() => flow?.pauseForInput()}
                 aria-label={t.typeReply}
                 placeholder={t.typeReply}
                 className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"
@@ -684,6 +691,7 @@ function FlowView({
             </form>
           )}
           {state.phase === 'unsaved' && <BigButton className="w-full" onClick={() => flow?.retrySave()}>{t.save}</BigButton>}
+          {state.phase === 'unconfirmed' && <BigButton className="w-full" onClick={() => flow?.resumeReview()}>{t.reviewVisit}</BigButton>}
           {state.phase === 'error' && <BigButton className="w-full" onClick={onAgain}>{t.newVisit}</BigButton>}
           <button onClick={onClose} className="w-full py-2 text-center text-sm font-medium text-neutral-500 hover:text-neutral-800">
             {t.cancel}
@@ -699,6 +707,19 @@ function FlowView({
           </BigButton>
         </div>
       )}
+    </div>
+  );
+}
+
+function SymptomEditor({ t, initial, flow }: { t: typeof STRINGS.en; initial: SymptomId[]; flow: VisitFlow }) {
+  const [selected, setSelected] = useState(initial);
+  return (
+    <div className="space-y-3">
+      <SymptomChoices t={t} options={SYMPTOM_IDS} selected={selected} onChange={value => {
+        flow.pauseForInput();
+        setSelected(value);
+      }} />
+      <BigButton className="w-full" onClick={() => flow.submitSymptoms(selected)}>{t.reviewVisit}</BigButton>
     </div>
   );
 }

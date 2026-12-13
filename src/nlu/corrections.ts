@@ -4,7 +4,7 @@
 import { NO_WORDS, YES_WORDS } from './lexicon';
 import { detectCategoryWords, extractName, extractNumbers, scanSymptoms } from './extract';
 import { normalize } from './normalize';
-import type { VisitRecord } from './types';
+import type { SymptomId, VisitRecord } from './types';
 
 export type YesNo = 'yes' | 'no' | 'unknown';
 
@@ -31,6 +31,24 @@ export function classifyYesNo(text: string): YesNoResult {
     }
   }
   return { intent: 'unknown', remainder: text };
+}
+
+export function requestsSymptoms(text: string): boolean {
+  return /^(?:(?:change|edit|correct) )?(?:the |my )?(?:symptoms?|lakshan|लक्षण|लक्षणे|அறிகுறிகள்)$/.test(normalize(text).text);
+}
+
+/** In the symptom editor, a list replaces the old list; a removal keeps unrelated symptoms. */
+export function editSpokenSymptoms(current: SymptomId[], text: string): SymptomId[] | null {
+  const words = normalize(text).text;
+  if (/^(?:none|no symptoms?|कोई लक्षण नहीं|koi lakshan nahi|लक्षणे नाहीत|அறிகுறிகள் இல்லை)$/.test(words)) return [];
+  const { present, negated } = scanSymptoms(words);
+  if (!present.length && !negated.length) return null;
+  if (/^(?:remove|delete|clear) /.test(words)) {
+    if (/\b(?:add|keep|except|but)\b/.test(words) || negated.length) return null;
+    return current.filter(id => !present.includes(id));
+  }
+  if (/^add /.test(words)) return [...new Set([...current.filter(id => !negated.includes(id)), ...present])];
+  return present.length ? present : current.filter(id => !negated.includes(id));
 }
 
 export type FieldKey = 'name' | 'category' | 'age' | 'pregnancyMonth' | 'durationDays' | 'infantAgeDays' | 'symptoms';

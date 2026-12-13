@@ -7,7 +7,7 @@
  *  → extract → ask missing category → ask/confirm name → read back → yes / no+correction (loop)
  *  → confirm low-confidence danger signs → checklist → save → spoken outcome
  */
-import { applyCorrection, classifyYesNo } from '../nlu/corrections';
+import { applyCorrection, classifyYesNo, editSpokenSymptoms, requestsSymptoms } from '../nlu/corrections';
 import { detectCategoryWords, extract, isMeaningful, parseNameAnswer } from '../nlu/extract';
 import { normalize } from '../nlu/normalize';
 import { emptyRecord, type Category, type Lang, type SymptomId, type VisitRecord } from '../nlu/types';
@@ -22,8 +22,8 @@ export const VERY_LOW_CONFIDENCE = 0.35;
 /** Below this, confirm any danger sign before alerting. */
 export const CONFIRM_CONFIDENCE = 0.7;
 
-export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'manual' | 'choose-language' | 'saving' | 'unsaved' | 'fallback' | 'done' | 'error';
-export type Expect = 'visit' | 'yesno' | 'correction' | 'name' | 'category' | 'none';
+export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'manual' | 'choose-language' | 'saving' | 'unsaved' | 'fallback' | 'done' | 'unconfirmed' | 'error';
+export type Expect = 'visit' | 'yesno' | 'correction' | 'symptoms' | 'name' | 'category' | 'none';
 export type Outcome = 'referral' | 'nomatch' | 'nochecklist';
 
 export interface FlowState {
@@ -76,13 +76,17 @@ export interface FlowDeps {
 }
 
 class Cancelled extends Error {}
+class Unconfirmed extends Error {}
+
+type Reply = ListenResult & { selectedSymptoms?: SymptomId[] };
 
 export class VisitFlow {
   private s: FlowState = { ...initialFlowState };
   private cancelled = false;
-  private tapResolver: ((r: ListenResult) => void) | null = null;
+  private tapResolver: ((r: Reply) => void) | null = null;
   private fallbackResolver: ((f: FallbackInput) => void) | null = null;
   private manualReplies = false;
+  private symptomsEdited = false;
   private retryResolver: (() => void) | null = null;
   private languageResolver: (() => void) | null = null;
   private languageRevision = 0;
@@ -121,7 +125,7 @@ export class VisitFlow {
     this.guard();
   }
 
-  private async ask(prompt: (t: Strings) => string, expect: Expect): Promise<ListenResult> {
+  private async ask(prompt: (t: Strings) => string, expect: Expect): Promise<Reply> {
     for (;;) {
       const revision = this.languageRevision;
       await this.say(prompt(this.t));
@@ -151,11 +155,11 @@ export class VisitFlow {
     this.guard();
   }
 
-  private listen(expect: Expect, continuous = false): Promise<ListenResult> {
+  private listen(expect: Expect, continuous = false): Promise<Reply> {
     this.guard();
-    return new Promise<ListenResult>((resolve) => {
+    return new Promise<Reply>((resolve) => {
       let settled = false;
-      const fin = (r: ListenResult) => {
+      const fin = (r: Reply) => {
         if (settled) return;
         settled = true;
         this.tapResolver = null;
@@ -172,7 +176,7 @@ export class VisitFlow {
       this.set({ phase: 'listening', expect, interim: '' });
       if (settled) return;
       const received = (r: ListenResult) => {
-        if (settled || this.cancelled) return;
+        if (settled || this.cancelled || this.s.phase === 'manual') return;
         if (this.s.record && ['network', 'denied', 'unsupported', 'error'].includes(r.status)) {
           this.manualReplies = true;
           this.set({ phase: 'manual', interim: '' });
@@ -197,6 +201,18 @@ export class VisitFlow {
   /** Answer the current question by tapping (same path as voice). */
   tap(text: string) {
     this.tapResolver?.({ status: 'ok', transcript: text, confidence: 1, viaTap: true });
+  }
+
+  pauseForInput() {
+    if (this.s.phase !== 'listening') return;
+    this.set({ phase: 'manual' });
+    this.deps.recognizer.abort();
+  }
+
+  submitSymptoms(selectedSymptoms: SymptomId[]) {
+    if (this.s.expect === 'symptoms') {
+      this.tapResolver?.({ status: 'ok', transcript: '', confidence: 1, viaTap: true, selectedSymptoms });
+    }
   }
 
   /** "Done speaking" button. */
@@ -300,48 +316,85 @@ export class VisitFlow {
         this.set({ record: rec });
       }
 
-      // 4. Read back; accept yes, or a spoken correction. Up to 4 rounds.
-      let confirmed = false;
-      for (let round = 0; round < 4; round++) {
-        const record = rec;
-        const r = await this.ask(t => `${summarize(record, t)} ${t.sahiHai}`, 'yesno');
-        const yn = classifyYesNo(r.transcript);
-        if (yn.intent === 'yes') {
-          confirmed = true;
-          break;
-        }
+      await this.reviewAndSave(rec);
+    } catch (e) {
+      this.fail(e);
+    }
+  }
 
-        let correction = '';
-        if (yn.intent === 'no') {
-          if (yn.remainder.trim()) {
-            const res = applyCorrection(rec, r.transcript);
-            if (res.changed.length) {
-              rec = res.record;
-              this.set({ record: rec });
-              continue;
-            }
-          }
-          correction = (await this.ask(t => t.askCorrection, 'correction')).transcript;
-        } else {
-          correction = r.transcript; // maybe she said the correction directly
-        }
-        const res = applyCorrection(rec, correction);
-        if (res.changed.length) {
-          rec = res.record;
-          this.set({ record: rec });
-        } else {
-          await this.say(`${this.t.didntUnderstand} ${this.t.sayYesNo}`);
-        }
+  private fail(e: unknown) {
+    if (e instanceof Cancelled) return;
+    this.set({ phase: e instanceof Unconfirmed ? 'unconfirmed' : 'error', expect: 'none',
+      assistant: '', error: e instanceof Error ? e.message : String(e) });
+  }
+
+  resumeReview() {
+    if (this.s.phase !== 'unconfirmed' || !this.s.record) return;
+    this.manualReplies = true;
+    this.set({ phase: 'thinking', error: null });
+    void this.reviewAndSave(this.s.record).catch(e => this.fail(e));
+  }
+
+  private async reviewAndSave(rec: VisitRecord) {
+    // 4. Read back; accept yes, or a spoken correction. Up to 4 rounds.
+    let confirmed = false;
+    for (let round = 0; round < 4; round++) {
+      const record = rec;
+      const r = await this.ask(t => {
+        const emptyList = this.symptomsEdited && !record.symptoms.length ? ` ${t.noSymptoms}.` : '';
+        return `${summarize(record, t)}${emptyList} ${t.sahiHai}`;
+      }, 'yesno');
+      const yn = classifyYesNo(r.transcript);
+      if (yn.intent === 'yes') {
+        confirmed = true;
+        break;
       }
 
-      if (!confirmed) throw new Error(this.t.notConfirmed);
+      let correction = r.transcript;
+      if (yn.intent === 'no' && !requestsSymptoms(yn.remainder)) {
+        if (yn.remainder.trim()) {
+          const res = applyCorrection(rec, r.transcript);
+          if (res.changed.length) {
+            rec = res.record;
+            this.set({ record: rec });
+            continue;
+          }
+        }
+        correction = (await this.ask(t => t.askCorrection, 'correction')).transcript;
+      } else if (yn.intent === 'no') {
+        correction = yn.remainder;
+      }
+      if (requestsSymptoms(correction)) {
+        rec = await this.editSymptoms(rec);
+        this.symptomsEdited = true;
+        this.set({ record: rec });
+        continue;
+      }
+      const res = applyCorrection(rec, correction);
+      if (res.changed.length) {
+        rec = res.record;
+        this.set({ record: rec });
+      } else {
+        await this.say(`${this.t.didntUnderstand} ${this.t.sayYesNo}`);
+      }
+    }
 
-      // 5. Danger signs heard with low confidence are confirmed one by one.
-      rec = await this.confirmUnsureDangerSigns(rec);
-      await this.finish(rec);
-    } catch (e) {
-      if (e instanceof Cancelled) return;
-      this.set({ phase: 'error', expect: 'none', error: e instanceof Error ? e.message : String(e) });
+    if (!confirmed) throw new Unconfirmed(this.t.notConfirmed);
+
+    // 5. Danger signs heard with low confidence are confirmed one by one.
+    rec = await this.confirmUnsureDangerSigns(rec);
+    await this.finish(rec);
+  }
+
+  private async editSymptoms(rec: VisitRecord): Promise<VisitRecord> {
+    for (;;) {
+      const reply = await this.ask(t => t.editSymptoms, 'symptoms');
+      const symptoms = reply.selectedSymptoms ?? editSpokenSymptoms(rec.symptoms, reply.transcript);
+      if (symptoms !== null) {
+        const confidence = reply.selectedSymptoms ? 1 : Math.min(rec.symptomConfidence, reply.confidence);
+        return { ...rec, symptoms, symptomConfidence: confidence };
+      }
+      this.manualReplies = true;
     }
   }
 
@@ -352,7 +405,7 @@ export class VisitFlow {
     let out = rec;
     for (const s of symptoms) {
       const yn = classifyYesNo((await this.ask(t => t.confirmSymptom(t.symptoms[s]), 'yesno')).transcript);
-      if (yn.intent === 'unknown') throw new Error(this.t.notConfirmed);
+      if (yn.intent === 'unknown') throw new Unconfirmed(this.t.notConfirmed);
       if (yn.intent === 'no') out = { ...out, symptoms: out.symptoms.filter((x) => x !== s) };
       this.set({ record: out });
     }

@@ -40,8 +40,6 @@ export function TapFallback({
   const [sym, setSym] = useState<SymptomId[]>([]);
   const [name, setName] = useState<string | null>(null);
 
-  const toggle = (s: SymptomId) => setSym((x) => (x.includes(s) ? x.filter((y) => y !== s) : [...x, s]));
-
   return (
     <div className="space-y-4">
       <section>
@@ -61,23 +59,7 @@ export function TapFallback({
           ))}
         </div>
       </section>
-      <section>
-        <h3 className="mb-2 text-sm font-medium text-neutral-700">{t.tapSymptoms}</h3>
-        <div className="flex flex-wrap gap-1.5">
-          {COMMON.map((s) => (
-            <button
-              key={s}
-              aria-pressed={sym.includes(s)}
-              onClick={() => toggle(s)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                sym.includes(s) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
-              }`}
-            >
-              {t.symptoms[s]}
-            </button>
-          ))}
-        </div>
-      </section>
+      <SymptomChoices t={t} options={COMMON} selected={sym} onChange={setSym} />
       <section className="flex items-center gap-3">
         <BigButton tone="secondary" className="flex flex-1 items-center justify-center gap-2" onClick={async () => setName(await onSpeakName())}>
           <IconMic className="h-4 w-4" />
@@ -91,5 +73,32 @@ export function TapFallback({
         {t.save}
       </BigButton>
     </div>
+  );
+}
+
+export function SymptomChoices({ t, options, selected, onChange }: {
+  t: Strings;
+  options: readonly SymptomId[];
+  selected: SymptomId[];
+  onChange: (value: SymptomId[]) => void;
+}) {
+  return (
+    <section>
+      <h3 className="mb-2 text-sm font-medium text-neutral-700">{t.tapSymptoms}</h3>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((s) => (
+          <button
+            key={s}
+            aria-pressed={selected.includes(s)}
+            onClick={() => onChange(selected.includes(s) ? selected.filter(item => item !== s) : [...selected, s])}
+            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+              selected.includes(s) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
+            }`}
+          >
+            {t.symptoms[s]}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

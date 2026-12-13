@@ -171,7 +171,7 @@ describe('explicit confirmation before saving', () => {
     }
     const { state, saved } = await runFlow(steps);
     expect(saved).toBeNull();
-    expect(state.phase).toBe('error');
+    expect(state.phase).toBe('unconfirmed');
     expect(state.error).toContain('not saved');
     expect(state.record?.name.value).toBe('Sunita');
     expect(state.outcome).toBeNull();
@@ -184,7 +184,7 @@ describe('explicit confirmation before saving', () => {
     ]);
     expect(saved).toBeNull();
     expect(state.record?.ageYears).toBe(30);
-    expect(state.phase).toBe('error');
+    expect(state.phase).toBe('unconfirmed');
   });
 
   it('still saves when the fourth reply is an explicit yes', async () => {
@@ -203,7 +203,7 @@ describe('explicit confirmation before saving', () => {
       { transcript, status: transcript ? 'ok' : 'no-speech' },
     ]);
     expect(saved).toBeNull();
-    expect(state.phase).toBe('error');
+    expect(state.phase).toBe('unconfirmed');
     expect(state.error).toContain('not saved');
   });
 });
@@ -407,5 +407,61 @@ describe('visit language', () => {
     expect(state.visitLang).toBe('hi');
     expect(state.languageSource).toBe('preference');
     expect(spoken).not.toContain(STRINGS.hi.chooseVisitLanguage);
+  });
+});
+
+describe('editing the symptom list', () => {
+  const note = 'name Random age 30 years had fits';
+
+  it.each([
+    ['Symptoms', 'cough', ['cough']],
+    ['change the symptoms', 'no symptoms', []],
+    ['लक्षण', 'remove fits', []],
+    ['அறிகுறிகள்', 'add cough', ['convulsions', 'cough']],
+  ])('treats %s as a field and reads the correction back before saving', async (field, answer, symptoms) => {
+    const { saved, spoken } = await runFlow([note, 'no', String(field), String(answer), 'yes'].map(transcript => ({ transcript })));
+    expect(spoken).toContain(STRINGS.en.editSymptoms);
+    expect(spoken.filter(s => s.endsWith(STRINGS.en.sahiHai))).toHaveLength(2);
+    expect(saved?.rec).toMatchObject({ name: { value: 'Random' }, ageYears: 30, symptoms });
+    if (!symptoms.length) expect(spoken.some(s => s.includes(STRINGS.en.noSymptoms))).toBe(true);
+  });
+
+  it('waits for a tap after an unrecognised symptom and still requires final confirmation', async () => {
+    const onSave = vi.fn();
+    const flow = new VisitFlow({ lang: 'en', synth: new SilentSynth(), onSave,
+      recognizer: new ScriptedRecognizer([note, 'no, symptoms', 'banana'].map(transcript => ({ transcript }))),
+      onChange(s) {
+        if (s.phase !== 'manual') return;
+        expect(onSave).not.toHaveBeenCalled();
+        if (s.expect === 'symptoms') {
+          expect(s.record?.symptoms).toEqual(['convulsions']);
+          flow.submitSymptoms(['cough']);
+        } else if (s.expect === 'yesno') {
+          expect(s.record?.symptoms).toEqual(['cough']);
+          flow.tap('yes');
+        }
+      },
+    });
+    await flow.run();
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it('resumes the same unconfirmed draft and saves only after explicit approval', async () => {
+    const onSave = vi.fn();
+    const recognizer = new ScriptedRecognizer([note, 'hmm', 'hmm', 'hmm', 'hmm'].map(transcript => ({ transcript })));
+    const listen = vi.spyOn(recognizer, 'listen');
+    const replies = ['no', 'Symptoms', 'no symptoms', 'yes'];
+    const flow = new VisitFlow({ lang: 'en', recognizer, synth: new SilentSynth(), onSave,
+      onChange(s) { if (s.phase === 'manual') flow.tap(replies.shift()!); },
+    });
+    await flow.run();
+    expect(flow.state.phase).toBe('unconfirmed');
+    expect(onSave).not.toHaveBeenCalled();
+    flow.resumeReview();
+    flow.resumeReview();
+    await vi.waitFor(() => expect(flow.state.phase).toBe('done'));
+    expect(listen).toHaveBeenCalledTimes(5);
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0]).toMatchObject({ transcript: note, symptoms: [], ageYears: 30 });
   });
 });
