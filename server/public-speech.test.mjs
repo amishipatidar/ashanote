@@ -32,7 +32,10 @@ it('returns the detected language, marks responses private and hides provider er
     .mockResolvedValueOnce(Response.json(speech))
     .mockResolvedValueOnce(Response.json({ audios: ['test'] }))
     .mockResolvedValueOnce(Response.json({ detail: 'private upstream details' }, { status: 502 })));
-  const response = await transcribe(post('sample', 'audio/mp4;codecs=mp4a.40.2'));
+  const followUp = post('sample', 'audio/mp4;codecs=mp4a.40.2');
+  followUp.headers.set('x-visit-language', 'hi-IN');
+  const response = await transcribe(followUp);
+  expect(fetch.mock.calls[0][1].body.get('language_code')).toBe('hi-IN');
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(await response.json()).toEqual(speech);
   const request = () => post(JSON.stringify({ text: 'test', lang: 'hi-IN' }), 'application/json');

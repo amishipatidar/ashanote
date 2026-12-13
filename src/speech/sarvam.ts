@@ -161,7 +161,11 @@ export class SarvamRecognizer implements Recognizer {
             const res = await fetch('/api/stt', {
               method: 'POST',
               signal: ctrl.signal,
-              headers: { 'Content-Type': blob.type || 'audio/webm' },
+              headers: {
+                'Content-Type': blob.type || 'audio/webm',
+                // Short replies like “gender” use the visit language detected from the full note.
+                ...(!opts.continuous && { 'X-Visit-Language': opts.lang }),
+              },
               body: blob,
             });
             clearTimeout(t);

@@ -1,6 +1,4 @@
-import { synthesizeWithSarvam } from '../server/sarvam-proxy.mjs';
-
-const supportedLanguages = ['hi-IN', 'en-IN', 'mr-IN', 'ta-IN'];
+import { supportedLanguages, synthesizeWithSarvam } from '../server/sarvam-proxy.mjs';
 
 export async function POST(request) {
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {

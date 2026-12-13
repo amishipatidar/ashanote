@@ -15,7 +15,7 @@ export async function POST(request) {
   if (!audio.byteLength) return new Response('Empty recording', { status: 400 });
   if (audio.byteLength > maxBytes) return new Response(null, { status: 413 });
   try {
-    const result = await transcribeWithSarvam(audio, `visit.${ext}`, { mime });
+    const result = await transcribeWithSarvam(audio, `visit.${ext}`, { mime, language_code: request.headers.get('x-visit-language') });
     return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return new Response('Transcription unavailable', { status: 503 });

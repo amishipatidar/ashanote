@@ -1,3 +1,5 @@
+import { EDIT_FIELDS } from './nlu/corrections';
+import { fieldLabel } from './i18n/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VisitFlow, type FlowState } from './dialog/flow';
 import { LANGS, langMeta, STRINGS } from './i18n/strings';
@@ -218,7 +220,7 @@ export default function App() {
           <FlowView
             state={flowState}
             flow={flowRef.current}
-            t={t}
+            t={STRINGS[flowState.visitLang]}
             settingsDemo={settings.demo}
             onSwitchToDemo={() => {
               flowRef.current?.cancel();
@@ -556,7 +558,7 @@ function FlowView({
   const replying = listening || state.phase === 'manual';
   const showFallback = state.inFallback && state.outcome === null;
   const statusText = listening ? t.listening : state.phase === 'speaking' ? t.speaking : state.phase === 'thinking' ? t.thinking : '';
-  const cats: Category[] = ['pregnant', 'newborn', 'child', 'elder'];
+  const cats: Category[] = ['pregnant', 'newborn', 'child', 'elder', 'other'];
   const [replyText, setReplyText] = useState('');
 
   return (
@@ -662,12 +664,16 @@ function FlowView({
             </BigButton>
           )}
           {replying && state.expect === 'correction' && (
-            <BigButton tone="secondary" onClick={() => flow?.tap(t.fSymptoms)}>{t.fSymptoms}</BigButton>
+            <div className="grid grid-cols-2 gap-2">
+              {EDIT_FIELDS.map(field => <BigButton key={field} tone="secondary" onClick={() => flow?.tap(fieldLabel(t, field))}>
+                {fieldLabel(t, field)}
+              </BigButton>)}
+            </div>
           )}
           {replying && state.expect === 'symptoms' && state.record && flow && (
             <SymptomEditor t={t} initial={state.record.symptoms} flow={flow} />
           )}
-          {(settingsDemo || state.phase === 'manual' || state.expect === 'correction' || state.expect === 'symptoms') && replying && (
+          {(settingsDemo || state.phase === 'manual' || state.expect === 'correction' || state.expect === 'symptoms' || state.expect === 'fieldValue') && replying && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();

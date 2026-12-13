@@ -17,6 +17,8 @@ export function loadDotEnv(dir = process.cwd()) {
   }
 }
 
+export const supportedLanguages = ['hi-IN', 'en-IN', 'mr-IN', 'ta-IN'];
+
 export async function transcribeWithSarvam(audioBuffer, filename = 'clip.wav', opts = {}) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error('SARVAM_API_KEY not set in .env');
@@ -25,7 +27,7 @@ export async function transcribeWithSarvam(audioBuffer, filename = 'clip.wav', o
   form.append('file', new Blob([audioBuffer], { type: opts.mime || 'audio/wav' }), filename);
   form.append('model', opts.model || 'saaras:v4');
   form.append('mode', opts.mode || 'codemix');
-  form.append('language_code', opts.language_code || 'unknown');
+  form.append('language_code', supportedLanguages.includes(opts.language_code) ? opts.language_code : 'unknown');
 
   const res = await fetch('https://api.sarvam.ai/speech-to-text', {
     method: 'POST',
@@ -83,7 +85,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const buf = Buffer.concat(chunks);
         const mime = (req.headers['content-type'] || 'audio/webm').split(';')[0].trim();
         const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : mime.includes('wav') ? 'wav' : 'webm';
-        const out = await transcribeWithSarvam(buf, `audio.${ext}`, { mime, model: 'saaras:v4', mode: 'codemix' });
+        const out = await transcribeWithSarvam(buf, `audio.${ext}`, { mime, language_code: req.headers['x-visit-language'] });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(out));
       } catch (err) {

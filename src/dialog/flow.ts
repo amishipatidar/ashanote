@@ -7,12 +7,12 @@
  *  → extract → ask missing category → ask/confirm name → read back → yes / no+correction (loop)
  *  → confirm low-confidence danger signs → checklist → save → spoken outcome
  */
-import { applyCorrection, classifyYesNo, editSpokenSymptoms, requestsSymptoms } from '../nlu/corrections';
+import { applyCorrection, classifyYesNo, editSpokenSymptoms, editField, fieldCommand } from '../nlu/corrections';
 import { detectCategoryWords, extract, isMeaningful, parseNameAnswer } from '../nlu/extract';
 import { normalize } from '../nlu/normalize';
 import { emptyRecord, type Category, type Lang, type SymptomId, type VisitRecord } from '../nlu/types';
 import { evaluateDanger, hasChecklist, type DangerFlag } from '../safety/dangerRules';
-import { displaySymptoms, summarize } from '../i18n/format';
+import { displaySymptoms, fieldLabel, summarize } from '../i18n/format';
 import { langMeta, STRINGS, type Strings } from '../i18n/strings';
 import type { Synth } from '../speech/synth';
 import type { ListenResult, Recognizer } from '../speech/types';
@@ -23,7 +23,7 @@ export const VERY_LOW_CONFIDENCE = 0.35;
 export const CONFIRM_CONFIDENCE = 0.7;
 
 export type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'manual' | 'choose-language' | 'saving' | 'unsaved' | 'fallback' | 'done' | 'unconfirmed' | 'error';
-export type Expect = 'visit' | 'yesno' | 'correction' | 'symptoms' | 'name' | 'category' | 'none';
+export type Expect = 'visit' | 'yesno' | 'correction' | 'fieldValue' | 'symptoms' | 'name' | 'category' | 'none';
 export type Outcome = 'referral' | 'nomatch' | 'nochecklist';
 
 export interface FlowState {
@@ -350,29 +350,19 @@ export class VisitFlow {
         break;
       }
 
-      let correction = r.transcript;
-      if (yn.intent === 'no' && !requestsSymptoms(yn.remainder)) {
-        if (yn.remainder.trim()) {
-          const res = applyCorrection(rec, r.transcript);
-          if (res.changed.length) {
-            rec = res.record;
-            this.set({ record: rec });
-            continue;
-          }
+      const inline = yn.intent === 'no' && fieldCommand(yn.remainder) ? yn.remainder : r.transcript;
+      let revised = await this.correctRecord(rec, { ...r, transcript: inline });
+      if (!revised && yn.intent === 'no') {
+        let misses = 0;
+        while (!revised) {
+          const answer = await this.ask(t => misses ? `${t.didntUnderstand} ${t.askCorrection}` : t.askCorrection, 'correction');
+          revised = await this.correctRecord(rec, answer);
+          if (!revised && ++misses >= 4) throw new Unconfirmed(this.t.notConfirmed);
+          if (!revised && !answer.transcript.trim()) this.manualReplies = true;
         }
-        correction = (await this.ask(t => t.askCorrection, 'correction')).transcript;
-      } else if (yn.intent === 'no') {
-        correction = yn.remainder;
       }
-      if (requestsSymptoms(correction)) {
-        rec = await this.editSymptoms(rec);
-        this.symptomsEdited = true;
-        this.set({ record: rec });
-        continue;
-      }
-      const res = applyCorrection(rec, correction);
-      if (res.changed.length) {
-        rec = res.record;
+      if (revised) {
+        rec = revised;
         this.set({ record: rec });
       } else {
         await this.say(`${this.t.didntUnderstand} ${this.t.sayYesNo}`);
@@ -386,15 +376,35 @@ export class VisitFlow {
     await this.finish(rec);
   }
 
-  private async editSymptoms(rec: VisitRecord): Promise<VisitRecord> {
+  private async correctRecord(rec: VisitRecord, reply: Reply): Promise<VisitRecord | null> {
+    const words = normalize(reply.transcript).text;
+    const explicitSymptoms = /^(?:no symptoms?|replace .+ with .+)$/.test(words);
+    const command = explicitSymptoms ? { field: 'symptoms' as const, value: words } : fieldCommand(reply.transcript);
+    if (!command) {
+      const res = applyCorrection(rec, reply.transcript);
+      return res.changed.length ? res.record : null;
+    }
+    const { field, value } = command;
+    let answer: Reply | undefined = value ? { ...reply, transcript: value } : undefined;
     for (;;) {
-      const reply = await this.ask(t => t.editSymptoms, 'symptoms');
-      const symptoms = reply.selectedSymptoms ?? editSpokenSymptoms(rec.symptoms, reply.transcript);
-      if (symptoms !== null) {
-        const confidence = reply.selectedSymptoms ? 1 : Math.min(rec.symptomConfidence, reply.confidence);
-        return { ...rec, symptoms, symptomConfidence: confidence };
+      if (!answer) {
+        answer = await this.ask(
+          t => field === 'symptoms' ? t.editSymptoms : t.editValue(fieldLabel(t, field)),
+          field === 'symptoms' ? 'symptoms' : field === 'category' ? 'category' : 'fieldValue',
+        );
+      }
+      if (field === 'symptoms') {
+        const symptoms = answer.selectedSymptoms ?? editSpokenSymptoms(rec.symptoms, answer.transcript);
+        if (symptoms !== null) {
+          this.symptomsEdited = true;
+          return { ...rec, symptoms, symptomConfidence: answer.selectedSymptoms ? 1 : Math.min(rec.symptomConfidence, answer.confidence) };
+        }
+      } else {
+        const revised = editField(rec, field, answer.transcript);
+        if (revised) return revised;
       }
       this.manualReplies = true;
+      answer = undefined;
     }
   }
 

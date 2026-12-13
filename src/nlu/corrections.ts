@@ -2,7 +2,7 @@
  * Voice confirmation and correction handling. Deterministic.
  */
 import { NO_WORDS, YES_WORDS } from './lexicon';
-import { detectCategoryWords, extractName, extractNumbers, scanSymptoms } from './extract';
+import { detectCategoryWords, extractName, extractNumbers, parseNameAnswer, scanSymptoms } from './extract';
 import { normalize } from './normalize';
 import type { SymptomId, VisitRecord } from './types';
 
@@ -33,14 +33,77 @@ export function classifyYesNo(text: string): YesNoResult {
   return { intent: 'unknown', remainder: text };
 }
 
-export function requestsSymptoms(text: string): boolean {
-  return /^(?:(?:change|edit|correct) )?(?:the |my )?(?:symptoms?|lakshan|लक्षण|लक्षणे|அறிகுறிகள்)$/.test(normalize(text).text);
+export const EDIT_FIELDS = ['symptoms', 'name', 'gender', 'age', 'category', 'duration', 'pregnancyMonth'] as const;
+export type EditField = typeof EDIT_FIELDS[number];
+
+const fieldWords: Record<EditField, RegExp> = {
+  symptoms: /^(?:symptoms?(?! duration)|lakshan|लक्षणे?|सिम्पटम्स|सिम्प्टम्स|அறிகுறிகள்)/i,
+  name: /^(?:name|naam|नाम|नाव|பெயர்)/i,
+  gender: /^(?:gender|ling|लिंग|जेंडर|பாலினம்)/i,
+  age: /^(?:age|umar|umr|उम्र|उमर|वय|வயது)/i,
+  category: /^(?:category|patient type|श्रेणी|वर्ग|प्रकार|வகை)/i,
+  duration: /^(?:symptom duration|duration|since|कब से|अवधि|कालावधी|கால அளவு)/i,
+  pregnancyMonth: /^(?:pregnancy month|month of pregnancy|गर्भावस्था का महीना|गर्भाचा महिना|கர்ப்ப மாதம்)/i,
+};
+
+export function fieldCommand(text: string): { field: EditField; value: string } | null {
+  const words = normalize(text).raw.join(' ')
+    .replace(/^(?:please )?(?:i (?:want|need|would like) to )?(?:(?:change|edit|correct|update) )?(?:(?:the|my|her|his|patient s|patient) )*/i, '')
+    .replace(/ (?:is wrong|are wrong|is incorrect|are incorrect|please|बदलना है|बदलो|बदला|மாற்றவும்)$/i, '');
+  for (const field of EDIT_FIELDS) {
+    const match = fieldWords[field].exec(words);
+    if (!match || (words.length !== match[0].length && words[match[0].length] !== ' ')) continue;
+    const value = words.slice(match[0].length).trim().replace(/^(?:should be|is|to|as) +/i, '');
+    return { field, value };
+  }
+  if (/^(?:male|female|non ?binary|transgender|पुरुष|महिला|स्त्री|ஆண்|பெண்)$/i.test(words)) {
+    return { field: 'gender', value: words };
+  }
+  return null;
+}
+
+export function editField(rec: VisitRecord, field: Exclude<EditField, 'symptoms'>, value: string): VisitRecord | null {
+  const text = normalize(value).text.replace(/^(20|30|40|50|60|70|80|90) ([1-9])(?= |$)/, (_, tens, ones) => String(Number(tens) + Number(ones)));
+  if (!text || classifyYesNo(text).intent !== 'unknown' || fieldCommand(value)?.value === '') return null;
+  if (field === 'name') {
+    const name = parseNameAnswer(value);
+    return name ? { ...rec, name: { value: name, confidence: 1 } } : null;
+  }
+  if (field === 'gender') {
+    const gender = value.trim().replace(/[.!?।]+$/u, '').trim();
+    return /^[\p{L}][\p{L}\p{M} '\u2019-]{0,59}$/u.test(gender) ? { ...rec, gender } : null;
+  }
+  if (field === 'category') {
+    const category = /^(?:other|अन्य|इतर|மற்றவை|மற்றவர்|பிற)$/.test(text) ? 'other' : detectCategoryWords(text);
+    return category ? { ...rec, category: { value: category, confidence: 1 } } : null;
+  }
+  if (/[-−]\s*\d|\d[.,]\d/.test(value)) return null;
+  const numeric = text.match(/^(\d{1,3})(?: (.*))?$/);
+  if (!numeric) return null;
+  const n = Number(numeric[1]);
+  const unit = (numeric[2] || '').replace(/ (?:old|hai|है|आहे)$/, '');
+  const days = /^(?:days?|din|दिन|दिवस|நாட்கள்|நாள்)$/i.test(unit);
+  const months = /^(?:months?|mahin[ae]|महीने?|महीना|महिने?|महिना|மாதம்|மாதங்கள்)$/i.test(unit);
+  if (field === 'duration') return !unit || days ? { ...rec, durationDays: n } : null;
+  if (field === 'pregnancyMonth') return (!unit || months) && n >= 1 && n <= 10 ? { ...rec, pregnancyMonth: n } : null;
+  const age = { ...rec, ageYears: null, childAgeMonths: null, infantAgeDays: null };
+  if (months) return { ...age, childAgeMonths: n };
+  if (days) return { ...age, infantAgeDays: n };
+  return (!unit || /^(?:years?|yrs?|saal|साल|वर्ष|वर्षे|ஆண்டு|ஆண்டுகள்)$/.test(unit)) && n < 120 ? { ...age, ageYears: n } : null;
 }
 
 /** In the symptom editor, a list replaces the old list; a removal keeps unrelated symptoms. */
 export function editSpokenSymptoms(current: SymptomId[], text: string): SymptomId[] | null {
   const words = normalize(text).text;
   if (/^(?:none|no symptoms?|कोई लक्षण नहीं|koi lakshan nahi|लक्षणे नाहीत|அறிகுறிகள் இல்லை)$/.test(words)) return [];
+  const replacement = words.match(/^(?:replace|change) (.+?) (?:with|to) (.+)$/);
+  if (replacement) {
+    const before = scanSymptoms(replacement[1]);
+    const after = scanSymptoms(replacement[2]);
+    if (!before.present.length || !after.present.length || before.negated.length || after.negated.length) return null;
+    if (!before.present.every(id => current.includes(id))) return null;
+    return [...new Set([...current.filter(id => !before.present.includes(id)), ...after.present])];
+  }
   const { present, negated } = scanSymptoms(words);
   if (!present.length && !negated.length) return null;
   if (/^(?:remove|delete|clear) /.test(words)) {

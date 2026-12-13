@@ -73,6 +73,8 @@ flowchart LR
 
 With the Sarvam proxy running and enabled, the first spoken note selects the visit’s read-back language. The worker can change it in the visit without changing the workspace language. Short notes (fewer than three words), missing or low language confidence (below 0.8), and unsupported languages prompt a one-time choice. Browser speech uses the selected workspace language. To try a simulated detection without an API key, enable **Settings → Demo Mode**, select **7 · Automatic visit language**, then start a **New visit**.
 
+After rejecting a read-back, say a field such as “gender” or “symptoms,” then give the replacement. You can also say “change the gender to female,” type the correction, or tap a field. Gender is recorded only when explicitly supplied as a correction. The changed note is read back before it can be saved.
+
 ### Public speech on Vercel
 
 On Vercel, `api/stt.js` and `api/tts.js` call Sarvam for live transcription and read-back. Before setting `SARVAM_API_KEY` as a sensitive production environment variable, publish a project firewall rule limiting POST requests by IP (20 per 60 seconds on the live site). The two endpoints share this allowance. Audio uploads are limited to 2 MiB and read-back text to 1,200 characters. A visit can still be reviewed using the tap controls if speech is unavailable.

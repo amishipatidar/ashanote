@@ -465,3 +465,31 @@ describe('editing the symptom list', () => {
     expect(onSave.mock.calls[0][0]).toMatchObject({ transcript: note, symptoms: [], ageYears: 30 });
   });
 });
+
+describe('field corrections after rejecting the read-back', () => {
+  const note = 'name Meena age 30 years had fits';
+  it.each([
+    ['gender', 'female', { gender: 'female' }],
+    ['please change the gender', 'nonbinary', { gender: 'nonbinary' }],
+    ['लिंग', 'महिला', { gender: 'महिला' }],
+    ['பெயர்', 'Priya', { name: { value: 'Priya' } }],
+    ['age', 'twenty five', { ageYears: 25 }],
+    ['age', '6 months', { childAgeMonths: 6, ageYears: null }],
+    ['category', 'other', { category: { value: 'other' } }],
+    ['symptom duration', 'two days', { durationDays: 2 }],
+    ['pregnancy month', 'seven', { pregnancyMonth: 7 }],
+    ['symptoms are wrong', 'replace fits with cough', { symptoms: ['cough'] }],
+  ])('asks for %s, applies %s, and reads the change before saving', async (field, value, expected) => {
+    const { saved, spoken } = await runFlow([note, 'no', String(field), String(value), 'yes'].map(transcript => ({ transcript })));
+    expect(saved?.rec).toMatchObject(expected);
+    expect(spoken.filter(line => line.endsWith(STRINGS.en.sahiHai))).toHaveLength(2);
+    expect(spoken.some(line => line.includes(STRINGS.en.didntUnderstand))).toBe(false);
+  });
+
+  it('keeps asking for a correction after an unknown field and accepts an inline answer', async () => {
+    const { saved, spoken } = await runFlow([note, 'no', 'xyz', 'change the gender to female', 'yes'].map(transcript => ({ transcript })));
+    expect(saved?.rec).toMatchObject({ gender: 'female', name: { value: 'Meena' }, symptoms: ['convulsions'] });
+    expect(spoken.at(-2)).toContain('Gender female');
+    expect(spoken.join(' ')).not.toContain(STRINGS.en.sayYesNo);
+  });
+});

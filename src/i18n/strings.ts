@@ -61,6 +61,9 @@ export interface Strings {
   confirmName: (name: string) => string;
   sahiHai: string;
   askCorrection: string;
+  fGender: string;
+  fPregnancyMonth: string;
+  editValue: (field: string) => string;
   editSymptoms: string;
   noSymptoms: string;
   reviewVisit: string;
@@ -172,7 +175,10 @@ const hi: Strings = {
   askName: 'उनका नाम क्या है?',
   confirmName: (n) => `नाम ${n} है। सही है?`,
   sahiHai: 'सही है?',
-  askCorrection: 'क्या बदलना है?',
+  askCorrection: 'क्या बदलना है? लिंग या लक्षण जैसा फ़ील्ड बोलें, या सही जानकारी बताएं।',
+  fGender: 'लिंग',
+  fPregnancyMonth: 'गर्भावस्था का महीना',
+  editValue: field => `${field} के लिए क्या दर्ज करूँ? नया जवाब बोलें या लिखें।`,
   editSymptoms: 'सभी सही लक्षण बोलें या नीचे चुनें। कोई नहीं है तो “कोई लक्षण नहीं” कहें।',
   noSymptoms: 'कोई लक्षण नहीं',
   reviewVisit: 'विज़िट की समीक्षा करें',
@@ -306,7 +312,10 @@ const en: Strings = {
   askName: 'What is their name?',
   confirmName: (n) => `The name is ${n}. Is that right?`,
   sahiHai: 'Is that right?',
-  askCorrection: 'What should I change?',
+  askCorrection: 'What should I change? Say a field, like gender or symptoms, or tell me the correction.',
+  fGender: 'Gender',
+  fPregnancyMonth: 'Pregnancy month',
+  editValue: field => `What should I record for ${field}? Say or type the new value.`,
   editSymptoms: 'Say the complete corrected list or select the symptoms below. If there are none, say “no symptoms”.',
   noSymptoms: 'No symptoms reported',
   reviewVisit: 'Review visit',
@@ -325,7 +334,7 @@ const en: Strings = {
   fName: 'Name',
   fCategory: 'Category',
   fSymptoms: 'Symptoms',
-  fDuration: 'Since',
+  fDuration: 'Duration',
   fAge: 'Age',
   fFollowUp: 'Next',
   nameUnknown: 'Name not found',
@@ -431,7 +440,11 @@ const mr: Strings = {
   sahiHai: 'बरोबर आहे का?',
   fSymptoms: 'लक्षणे',
   tapSymptoms: 'कोणती लक्षणे आहेत?',
-  askCorrection: 'काय बदलायचे आहे?',
+  askCorrection: 'काय बदलायचे आहे? लिंग किंवा लक्षणे असे बोला, किंवा योग्य माहिती सांगा.',
+  fGender: 'लिंग',
+  fPregnancyMonth: 'गर्भाचा महिना',
+  fName: 'नाव', fAge: 'वय', fCategory: 'प्रकार', fDuration: 'कालावधी',
+  editValue: field => `${field} यासाठी काय नोंदवू? नवीन उत्तर बोला किंवा लिहा.`,
   editSymptoms: 'सर्व योग्य लक्षणे सांगा किंवा खाली निवडा. एकही नसेल तर “लक्षणे नाहीत” म्हणा.',
   noSymptoms: 'लक्षणे नाहीत',
   reviewVisit: 'भेटीचा तपशील तपासा',
@@ -534,7 +547,11 @@ const ta: Strings = {
   sahiHai: 'சரியா?',
   fSymptoms: 'அறிகுறிகள்',
   tapSymptoms: 'என்ன அறிகுறிகள் உள்ளன?',
-  askCorrection: 'எதை மாற்ற வேண்டும்?',
+  askCorrection: 'எதை மாற்ற வேண்டும்? பாலினம் அல்லது அறிகுறிகள் என்று சொல்லலாம், அல்லது சரியான விவரத்தைச் சொல்லுங்கள்.',
+  fGender: 'பாலினம்',
+  fPregnancyMonth: 'கர்ப்ப மாதம்',
+  fName: 'பெயர்', fAge: 'வயது', fCategory: 'வகை', fDuration: 'கால அளவு',
+  editValue: field => `${field} என்ன என்று பதிவு செய்ய வேண்டும்? புதிய பதிலைச் சொல்லுங்கள் அல்லது எழுதுங்கள்.`,
   editSymptoms: 'சரியான அறிகுறிகள் அனைத்தையும் சொல்லுங்கள் அல்லது கீழே தேர்ந்தெடுங்கள். எதுவும் இல்லை என்றால் “அறிகுறிகள் இல்லை” என்று சொல்லுங்கள்.',
   noSymptoms: 'அறிகுறிகள் இல்லை',
   reviewVisit: 'வருகை விவரங்களைச் சரிபார்க்கவும்',
